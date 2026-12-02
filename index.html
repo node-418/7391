@@ -95,6 +95,11 @@ body.scrolled .nav .nt2{opacity:1;transform:none}
 .card.lst{border-radius:26px}
 .swr{position:relative}
 .swr+.swr .row:after,.drow+.swr .row:after,.drow+.drow:after{content:"";position:absolute;top:0;left:90px;right:0;border-top:.5px solid var(--sep);z-index:2}
+.row.ult{animation:respira 2.8s ease-in-out infinite}
+@keyframes respira{0%,100%{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tint) 18%,transparent);background:var(--card)}
+  50%{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tint) 50%,transparent),inset 0 0 20px color-mix(in srgb,var(--tint) 12%,transparent);background:color-mix(in srgb,var(--tint) 4%,var(--card))}}
+@media (prefers-reduced-motion:reduce){.row.ult{animation:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tint) 55%,transparent)}}
+.m-u{color:var(--tint);font-weight:600}
 .row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;padding:11px 6px 11px 14px;min-height:56px;position:relative;z-index:1;background:var(--card);will-change:transform}
 .row:active{background:var(--fill2)}
 .ckz{display:flex;gap:12px;align-self:stretch;margin:-11px 0 -11px -14px;padding:11px 0 11px 14px}
@@ -365,6 +370,12 @@ const fDia=d=>DSEM[d.getDay()]+' '+d.getDate()+' '+MES[d.getMonth()];
 function diasItem(i){if(!i.dia)return null;if(i.dom){const c=cobro(i.dia);return Math.round((c.d-hoy0())/DAY)}return diasPara(i.dia)}
 function finPagos(i){const restan=(+i.n||0)-(+i.k||0);const f=i.dia?cobro(i.dia).d:fechaLista(state.sel);const d=new Date(f.getFullYear(),f.getMonth()+Math.max(0,restan-1),1);return MES[d.getMonth()]+' '+d.getFullYear()}
 function diasPara(dia){const t=hoy0();let d=new Date(t.getFullYear(),t.getMonth(),Math.min(dia,finMes(t.getFullYear(),t.getMonth())));if(d<t)d=new Date(t.getFullYear(),t.getMonth()+1,Math.min(dia,finMes(t.getFullYear(),t.getMonth()+1)));return Math.round((d-t)/DAY)}
+// ¿Es el último pago? (meta que se completa, último de "# Pagos", último mes de "Hasta…")
+function ultimo(i){if(i.hecho)return false;
+  if(i.meta){const x=metaInfo(i);return x.falta>0&&(x.n<=1||x.monto>=x.falta)}
+  if(i.dur==='pagos')return (+i.n||0)>0&&(+i.n||0)-(+i.k||0)<=1;
+  if(i.dur==='hasta'&&i.hasta)return iso(fechaLista(listaDe(i))).slice(0,7)>=i.hasta;
+  return false}
 function notaHTML(s){return esc(s).replace(/\b\d[\d\- ]{6,}\d\b/g,m=>`<span class="cp" data-a="cp" data-v="${m.replace(/[\s-]/g,'')}">${m}</span>`)}
 function cuentas(){const usado=new Map();['1','2'].forEach(k=>state.listas[k].forEach(i=>{if(i.cuenta&&!usado.has(bkey(i.cuenta)))usado.set(bkey(i.cuenta),i.cuenta)}));
   const r=new Map();[...(state.bancos||[]),...usado.values()].forEach(c=>{const k=bkey(c);if(!r.has(k))r.set(k,usado.get(k)||c)});return[...r.values()]}
@@ -413,7 +424,8 @@ function render(){
   const TT={todos:'Pagos',pend:'Pendientes',hechos:'Hechos',urg:'Por vencer'};
   h+=`<div class="sec"><h3 style="color:${filtro==='todos'?'var(--label)':TI[filtro][0]}">${TT[filtro]}</h3><span class="sa">${fmt(V.reduce((a,i)=>a+mto(i),0))}</span></div><div class="card lst">${depHTML}`;
   h+=V.length?V.map(i=>{
-    const m=[];
+    const m=[],ult=ultimo(i);
+    if(ult)m.push('<span class="d m-u">⏳ Último pago</span>');
     if(i.tdc)m.push(`<span class="tag tc" data-a="nuevoG" data-pre="${state.sel}|${i.id}">＋ Gasto</span>`);
     if(i.dia&&i.dom){const c=cobro(i.dia),n=Math.round((c.d-hoy0())/DAY),mv=c.d.getTime()!==c.orig.getTime();
       m.push(`<span class="d ${i.hecho?'':n<=3?'m-o':'m-p'}">🔁 ${n===0?'Se cobra hoy':n===1?'Se cobra mañana':DSEM[c.d.getDay()]+' '+c.d.getDate()+' '+MES[c.d.getMonth()]}${mv&&!i.hecho?` (${c.orig.getDate()} inhábil)`:''}</span>`)}
@@ -424,7 +436,7 @@ function render(){
     if(i.dur==='una')m.push('<span class="d">Una vez</span>');
     if(i.dur==='hasta')m.push(`<span class="d">Hasta ${mesTxt(i.hasta)}</span>`);
     if(i.g&&i.dur!=='una')m.push('<span class="d">Ambas</span>');
-    return `<div class="swr" data-id="${i.id}"><button class="sdel" data-a="borrarYa" data-id="${i.id}"><span>${TRASH}</span>Eliminar</button><div class="row ${i.hecho?'done':''}" data-a="edit" data-id="${i.id}"><div class="ckz" data-a="tog" data-id="${i.id}"><div class="chk">${CHKD}</div><div class="ic">${icono(i)}</div></div><div class="inf"><div class="nm">${esc(i.nombre)}</div>${m.length?`<div class="meta">${m.join('')}</div>`:''}${i.meta?`<div class="mbar"><i style="width:${metaInfo(i).pct}%"></i></div>`:''}${i.nota?`<div class="nt">${notaHTML(i.nota)}</div>`:''}</div>${mto(i)?`<div class="amt">${fmt(mto(i))}${i.tdc?`<small class="amtc ${i.saldo?'ok':''}">${i.saldo?'Estado de cuenta':'Registrado'}</small>`:i.meta?'<small class="amtc">a guardar</small>':''}</div>`:(i.tdc?`<div class="amt"><small class="amtc">Sin saldo</small></div>`:'')}${filtro==='todos'?`<span class="hd" data-h="${i.id}" aria-label="Mover">${GRIP}</span>`:''}${i.tdc&&(i.gastos||[]).length?`<div class="gl" data-a="tdc" data-id="${i.id}">${i.gastos.slice(0,4).map(x=>`<div><span>${esc(x.c||'Gasto')}${x.t==='msi'?`<em class="msi">${x.k}/${x.n}</em>`:x.t==='fijo'?'<em class="fijo">Fijo</em>':''}</span><b>${fmt(x.m)}</b></div>`).join('')}${i.gastos.length>4?`<div class="more2">${i.gastos.length-4} más…</div>`:''}</div>`:''}</div></div>`}).join('')
+    return `<div class="swr" data-id="${i.id}"><button class="sdel" data-a="borrarYa" data-id="${i.id}"><span>${TRASH}</span>Eliminar</button><div class="row ${i.hecho?'done':''} ${ult?'ult':''}" data-a="edit" data-id="${i.id}"><div class="ckz" data-a="tog" data-id="${i.id}"><div class="chk">${CHKD}</div><div class="ic">${icono(i)}</div></div><div class="inf"><div class="nm">${esc(i.nombre)}</div>${m.length?`<div class="meta">${m.join('')}</div>`:''}${i.meta?`<div class="mbar"><i style="width:${metaInfo(i).pct}%"></i></div>`:''}${i.nota?`<div class="nt">${notaHTML(i.nota)}</div>`:''}</div>${mto(i)?`<div class="amt">${fmt(mto(i))}${i.tdc?`<small class="amtc ${i.saldo?'ok':''}">${i.saldo?'Estado de cuenta':'Registrado'}</small>`:i.meta?'<small class="amtc">a guardar</small>':''}</div>`:(i.tdc?`<div class="amt"><small class="amtc">Sin saldo</small></div>`:'')}${filtro==='todos'?`<span class="hd" data-h="${i.id}" aria-label="Mover">${GRIP}</span>`:''}${i.tdc&&(i.gastos||[]).length?`<div class="gl" data-a="tdc" data-id="${i.id}">${i.gastos.slice(0,4).map(x=>`<div><span>${esc(x.c||'Gasto')}${x.t==='msi'?`<em class="msi">${x.k}/${x.n}</em>`:x.t==='fijo'?'<em class="fijo">Fijo</em>':''}</span><b>${fmt(x.m)}</b></div>`).join('')}${i.gastos.length>4?`<div class="more2">${i.gastos.length-4} más…</div>`:''}</div>`:''}</div></div>`}).join('')
     :dV.length?'':`<div class="empty">${filtro==='todos'?'Sin pagos. Toca “Nuevo pago”.':filtro==='pend'?'Nada pendiente 🎉':filtro==='urg'?'Nada por vencer en 3 días':'Aún no marcas nada'}</div>`;
   h+=`</div><button class="lfoot" data-a="limpiar">Empezar nueva quincena…</button>`;
   $('#app').innerHTML=h+'</div>';
