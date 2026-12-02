@@ -1,5 +1,5 @@
 // Sube este número cada vez que cambies la app para forzar la actualización
-const VERSION = 'app7391-v7';
+const VERSION = 'app7391-v8';
 const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
