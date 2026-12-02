@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Quincena">
+<meta name="apple-mobile-web-app-title" content="7391">
 <meta name="robots" content="noindex,nofollow">
-<title>Quincena</title>
+<title>7391</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -250,7 +250,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 </style>
 </head>
 <body>
-<div class="nav"><span class="nt2" id="navt">Quincena</span><button class="ib glass" data-a="menu" aria-label="Más"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="4" cy="10" r="1.8" fill="currentColor"/><circle cx="10" cy="10" r="1.8" fill="currentColor"/><circle cx="16" cy="10" r="1.8" fill="currentColor"/></svg></button></div>
+<div class="nav"><span class="nt2" id="navt">7391</span><button class="ib glass" data-a="menu" aria-label="Más"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="4" cy="10" r="1.8" fill="currentColor"/><circle cx="10" cy="10" r="1.8" fill="currentColor"/><circle cx="16" cy="10" r="1.8" fill="currentColor"/></svg></button></div>
 <main id="app"></main>
 <div class="tbar">
   <button class="tbtn glass" data-a="nuevo"><span class="pl"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1.5v11M1.5 7h11" stroke="#000" stroke-width="2.3" stroke-linecap="round"/></svg></span>Nuevo pago</button>
@@ -260,7 +260,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 <div class="toast" id="toast"></div>
 <div id="undo" class="glass"><span id="undoTxt"></span><button data-a="undo">Deshacer</button></div>
 <script>
-const KEY='quincena-nota-v2';
+const KEY='app7391-v1',KEY_ANT='quincena-nota-v2';
 const $=s=>document.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2,10);
 const fmt=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:(+n%1)?2:0}).format(+n||0);
@@ -289,7 +289,7 @@ const AUTO=[[/ahorro|meta/i,'🎯'],[/pr[eé]stamo|cr[eé]dito hipot/i,'🏦'],[
 const icono=i=>i.ic||(AUTO.find(([r])=>r.test(i.nombre))||[,'💵'])[1];
 
 let state={listas:{'1':[],'2':[]},dep:{'1':{},'2':{}},sel:inicial(),_ts:0};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.listas)state=s}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(KEY_ANT));if(s&&s.listas)state=s}catch(e){}
 let filtro='todos';
 
 /* ---- guardado ---- */
@@ -368,7 +368,7 @@ function render(){
   const esUrg=i=>!i.hecho&&i.dia&&diasItem(i)<=3;
   const urg=L.filter(esUrg).length,pend=L.filter(i=>!i.hecho).length+dk.filter(c=>!dHecho(c)).length,hechos=tot-pend;
   $('#navt').textContent=(k==='1'?'1a':'2a')+' quincena';
-  let h=`<div class="lt"><h1>Quincena</h1><div class="sync" id="sync">${esc(syncTxt)}</div></div>
+  let h=`<div class="lt"><h1>7391</h1><div class="sync" id="sync">${esc(syncTxt)}</div></div>
   <div class="seg"><span class="ind" id="ind" style="transform:translateX(${from==='2'?'100%':'0'})"></span><button data-a="sel" data-k="1">1a<small>${fCorta(f1)}</small></button><button data-a="sel" data-k="2">2a<small>${fCorta(f2)}</small></button></div>
   <div class="pane ${from!==k?(k==='2'?'inR':'inL'):''}">
   <div class="card"><div class="sum"><div class="ring"><svg width="84" height="84"><circle cx="42" cy="42" r="${R}" fill="none" stroke="color-mix(in srgb,var(--tintfill) 22%,transparent)" stroke-width="10"/><circle cx="42" cy="42" r="${R}" fill="none" stroke="var(--tintfill)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" style="transition:stroke-dashoffset .6s cubic-bezier(.3,1,.4,1)"/></svg><b class="rnd"><span>${pct}%<small>${ok} de ${tot}</small></span></b></div>
@@ -598,7 +598,7 @@ document.addEventListener('click',e=>{
       const ym=new Date().toISOString().slice(0,7),fuera=L.filter(i=>logro.includes(i)||(i.dur==='una'&&i.hecho)||(i.dur==='hasta'&&i.hasta&&ym>i.hasta)||(i.dur==='pagos'&&i.k>=i.n));
       state.listas[k]=L.filter(i=>!fuera.includes(i));fuera.forEach(i=>{const tw=gemelo(i,k);if(tw)state.listas[otraK(k)]=state.listas[otraK(k)].filter(x=>x!==tw)});
       state.listas[k].forEach(i=>{if(i.tdc&&i.hecho){i.saldo=0;const tw0=gemelo(i,k);if(tw0)tw0.saldo=0;i.gastos=(i.gastos||[]).filter(x=>x.t==='fijo'||(x.t==='msi'&&x.k<x.n)).map(x=>x.t==='msi'?{...x,k:x.k+1}:x);syncTw(i,k)}i.hecho=false});state.dep[k]={};state.ingreso&&(state.ingreso[k]=0);filtro='todos';close();save();toast(fuera.length?`Listo · se quitaron ${fuera.length} temporales`:'Listo, a empezar');break}
-    case'descarga':{const blob=new Blob([JSON.stringify(state)],{type:'application/json'}),d=new Date(),f=new File([blob],`quincena-respaldo-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`,{type:'application/json'});
+    case'descarga':{const blob=new Blob([JSON.stringify(state)],{type:'application/json'}),d=new Date(),f=new File([blob],`7391-respaldo-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`,{type:'application/json'});
       if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{})}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;a.click()}close();break}
     case'impFile':{const inp=document.createElement('input');inp.type='file';inp.accept='.json,.txt,application/json,text/plain';
       inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importarTexto(r.result);r.readAsText(f)};inp.click();close();break}
