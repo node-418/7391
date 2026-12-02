@@ -438,6 +438,8 @@ function sheet(x){$('#sh').innerHTML=x;$('#sh').scrollTop=0;$('#ov').classList.a
 function close(){$('#ov').classList.remove('show')}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
 document.addEventListener('change',e=>{
+  if(e.target.name==='et'){const v=e.target.value,m=$('#emeta');$('#etdc').checked=v==='tdc';
+    if(m.checked!==(v==='meta')){m.checked=v==='meta';m.dispatchEvent(new Event('change',{bubbles:true}))}}
   if(e.target.name==='ec')$('#ecw').style.display=e.target.value==='__nueva'?'block':'none';
   if(e.target.name==='ed'){$('#hw').style.display=e.target.value==='hasta'?'block':'none';$('#pw').style.display=e.target.value==='pagos'?'block':'none';pHint()}
   if(e.target.id==='emeta'){const on=e.target.checked;$('#mw').style.display=on?'block':'none';$('#emw').style.display=on?'none':'flex';ponQ();
@@ -448,17 +450,16 @@ document.addEventListener('change',e=>{
 });
 function shEdit(id){const i=id&&lista().find(x=>x.id===id),k=state.sel;
   const qv=i?(gemelo(i,k)?'ambas':k):k;
+  const tipo=i?(i.meta?'meta':i.tdc?'tdc':'pago'):'pago';
   sheet(`${shh(i?'Editar pago':'Nuevo pago',`data-a="guarda" data-id="${id||''}"`)}
-  <div class="grp">
+  <div class="gh" style="margin-top:4px">Tipo</div>
+  <div class="opts">${[['pago','Pago'],['tdc','Tarjeta'],['meta','Meta de ahorro']].map(([v,t])=>`<label><input type="radio" name="et" value="${v}" ${tipo===v?'checked':''}><span>${t}</span></label>`).join('')}</div>
+  <input type="checkbox" id="etdc" hidden ${tipo==='tdc'?'checked':''}><input type="checkbox" id="emeta" hidden ${tipo==='meta'?'checked':''}>
+  <div class="grp" style="margin-top:16px">
     <label class="fr"><input id="en" value="${esc(i?i.nombre:'')}" placeholder="Concepto"></label>
     <label class="fr" id="emw" style="display:${i&&i.meta?'none':'flex'}"><span>Monto</span><input id="em" class="r" type="number" inputmode="decimal" value="${i&&+i.monto?i.monto:''}" placeholder="Opcional"></label>
     <label class="fr" id="edw" style="display:${i&&i.meta?'none':'flex'}"><span id="edl">${i&&i.dom?'Día de cobro':'Día límite'}</span><input id="ed2" class="r" type="number" inputmode="numeric" min="1" max="31" value="${i&&i.dia?i.dia:''}" placeholder="Ninguno"></label>
-  </div>
-  <div class="gh">Tipo</div>
-  <div class="grp">
-    <label class="fr"><span>🔁 Domiciliado</span><input type="checkbox" class="tg" id="edom" ${i&&i.dom?'checked':''}></label>
-    <label class="fr"><span>💳 Tarjeta de crédito</span><input type="checkbox" class="tg" id="etdc" ${i&&i.tdc?'checked':''}></label>
-    <label class="fr"><span>🎯 Meta de ahorro</span><input type="checkbox" class="tg" id="emeta" ${i&&i.meta?'checked':''}></label>
+    <label class="fr" id="edomw" style="display:${tipo==='meta'?'none':'flex'}"><span>🔁 Se cobra solo (domiciliado)</span><input type="checkbox" class="tg" id="edom" ${i&&i.dom?'checked':''}></label>
   </div>
   <div id="mw" style="display:${i&&i.meta?'block':'none'}">
   <div class="gh">Meta de ahorro</div>
@@ -492,7 +493,7 @@ function shEdit(id){const i=id&&lista().find(x=>x.id===id),k=state.sel;
   <div class="grp pad"><div class="emo">${['',...EMOS].map(e=>`<label><input type="radio" name="ei" value="${e}" ${(i&&i.ic?i.ic:'')===e?'checked':''}><span>${e||'<small style="font-size:10px;color:var(--label2)">Auto</small>'}</span></label>`).join('')}</div></div>
   ${i?`<button class="btn del" data-a="borrar" data-id="${id}" style="margin-top:28px">Eliminar pago</button>`:''}`);ponQ();mHint()}
 // En una meta, "¿en qué quincenas ahorrar?" va dentro de la sección de la meta; si no, en su lugar de siempre
-function ponQ(){const on=$('#emeta').checked,q=$('#qw');$(on?'#qslot':'#qhome').after(q);$('#qh').textContent=on?'Ahorrar en':'Quincena';$('#edw').style.display=on?'none':'flex'}
+function ponQ(){const on=$('#emeta').checked,q=$('#qw');$(on?'#qslot':'#qhome').after(q);$('#qh').textContent=on?'Ahorrar en':'Quincena';$('#edw').style.display=on?'none':'flex';$('#edomw').style.display=on?'none':'flex'}
 function shTdc(id){const i=lista().find(x=>x.id===id);if(!i)return;const G=i.gastos||[];
   sheet(`${shh(esc(i.nombre))}
   <div class="tot"><span>${i.saldo?'A pagar · estado de cuenta':'Registrado'}</span><b class="rnd">${fmt(i.saldo?i.saldo:gsum(i))}</b></div>
@@ -624,7 +625,7 @@ document.addEventListener('click',e=>{
       const pn=parseInt($('#epn').value)||0,pk=Math.max(0,parseInt($('#epk').value)||0);
       if(dur==='pagos'&&!pn)return toast('Pon el total de pagos');
       if(dur==='pagos'&&pk>=pn)return toast('Los pagados deben ser menos que el total');
-      if($('#edom').checked&&!(parseInt($('#ed2').value)>0))return toast('Pon el día de cobro');
+      if(!$('#emeta').checked&&$('#edom').checked&&!(parseInt($('#ed2').value)>0))return toast('Pon el día de cobro');
       if(dur==='hasta'&&!hasta)return toast('Elige el último mes');
       const esMeta=$('#emeta').checked,mtot=parseFloat($('#mtot').value)||0,mym=$('#mym').value;
       if(esMeta&&(!mtot||!mym))return toast('Pon la cantidad y el mes de la meta');
@@ -633,7 +634,7 @@ document.addEventListener('click',e=>{
       if(cta){state.bancos=state.bancos||[];if(!state.bancos.includes(cta))state.bancos.push(cta)}
       const i0=id&&L.find(x=>x.id===id);
       const dia=esMeta?'':Math.min(31,Math.max(0,parseInt($('#ed2').value)||0))||'';
-      const d={nombre:n,monto:+$('#em').value||0,nota:$('#eo').value.trim(),cuenta:cta,dur,hasta:dur==='hasta'?hasta:'',n:dur==='pagos'?pn:0,k:dur==='pagos'?pk:0,dom:$('#edom').checked,dia,tdc:$('#etdc').checked,ic:document.querySelector('[name=ei]:checked')?.value||''};
+      const d={nombre:n,monto:+$('#em').value||0,nota:$('#eo').value.trim(),cuenta:cta,dur,hasta:dur==='hasta'?hasta:'',n:dur==='pagos'?pn:0,k:dur==='pagos'?pk:0,dom:!esMeta&&$('#edom').checked,dia,tdc:$('#etdc').checked,ic:document.querySelector('[name=ei]:checked')?.value||''};
       if(d.tdc)d.gastos=(i0&&i0.gastos)||[];
       d.meta=esMeta?{tot:mtot,ym:mym,q:document.querySelector('[name=mq]:checked').value}:null;d.ahorrado=esMeta?(parseFloat($('#mah').value)||0):0;if(esMeta){d.dur='perm';d.tdc=false}
       let i=id&&L.find(x=>x.id===id),tw=i&&gemelo(i,k);
