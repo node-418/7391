@@ -454,7 +454,7 @@ function sheet(x){$('#sh').innerHTML=x;$('#sh').scrollTop=0;$('#ov').classList.a
 function close(){$('#ov').classList.remove('show')}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
 document.addEventListener('change',e=>{
-  if(e.target.name==='et'){const v=e.target.value,m=$('#emeta');$('#etdc').checked=v==='tdc';
+  if(e.target.name==='et'){const v=e.target.value,m=$('#emeta');$('#eth').textContent=TIPO_TXT[v];$('#etdc').checked=v==='tdc';
     if(m.checked!==(v==='meta')){m.checked=v==='meta';m.dispatchEvent(new Event('change',{bubbles:true}))}}
   if(e.target.name==='ec')$('#ecw').style.display=e.target.value==='__nueva'?'block':'none';
   if(e.target.name==='ed'){$('#hw').style.display=e.target.value==='hasta'?'block':'none';$('#pw').style.display=e.target.value==='pagos'?'block':'none';pHint()}
@@ -464,12 +464,16 @@ document.addEventListener('change',e=>{
   if(e.target.id==='edom'){$('#edl').textContent=e.target.checked?'Día de cobro':'Día límite';$('#edomh').style.display=e.target.checked?'block':'none'}
   if(e.target.id==='rf'&&e.target.files[0]){const r=new FileReader();r.onload=()=>{$('#rj').value=r.result};r.readAsText(e.target.files[0])}
 });
+const TIPO_TXT={pago:'Una cantidad que pagas: renta, luz, internet, préstamo…',
+  tdc:'Tarjeta de crédito: anotas tus compras (y meses sin intereses) y la app suma cuánto pagar.',
+  meta:'Dinero que apartas cada quincena hasta juntar una cantidad para una fecha.'};
 function shEdit(id){const i=id&&lista().find(x=>x.id===id),k=state.sel;
   const qv=i?(gemelo(i,k)?'ambas':k):k;
   const tipo=i?(i.meta?'meta':i.tdc?'tdc':'pago'):'pago';
   sheet(`${shh(i?'Editar pago':'Nuevo pago',`data-a="guarda" data-id="${id||''}"`)}
   <div class="gh" style="margin-top:4px">Tipo</div>
   <div class="opts">${[['pago','Pago'],['tdc','Tarjeta'],['meta','Meta de ahorro']].map(([v,t])=>`<label><input type="radio" name="et" value="${v}" ${tipo===v?'checked':''}><span>${t}</span></label>`).join('')}</div>
+  <div class="gf" id="eth">${TIPO_TXT[tipo]}</div>
   <input type="checkbox" id="etdc" hidden ${tipo==='tdc'?'checked':''}><input type="checkbox" id="emeta" hidden ${tipo==='meta'?'checked':''}>
   <div class="grp" style="margin-top:16px">
     <label class="fr"><input id="en" value="${esc(i?i.nombre:'')}" placeholder="Concepto"></label>
@@ -523,7 +527,7 @@ function shTdc(id){const i=lista().find(x=>x.id===id);if(!i)return;const G=i.gas
   <div class="gf">Al pagarla y empezar nueva quincena: los de 1 vez se borran, los MSI avanzan un mes y los fijos se quedan.</div>`)}
 function tarjetas(){const r=[],gs=new Set();['1','2'].forEach(k=>state.listas[k].forEach(i=>{if(!i.tdc)return;if(i.g){if(gs.has(i.g))return;gs.add(i.g)}r.push({k,id:i.id,nombre:i.nombre,ambas:!!i.g})}));return r}
 function shGasto(pre){const T=tarjetas();
-  if(!T.length)return sheet(`${shh('Gasto con tarjeta')}<div class="empty">No tienes tarjetas. Abre un pago y activa “Tarjeta de crédito”.</div>`);
+  if(!T.length)return sheet(`${shh('Gasto con tarjeta')}<div class="empty">No tienes tarjetas. Crea un pago y elige el tipo “Tarjeta”.</div>`);
   const sel=pre||(T.length===1?T[0].k+'|'+T[0].id:'');
   sheet(`${shh('Gasto con tarjeta','data-a="gSave"')}
   <div class="gh">Tarjeta</div>
