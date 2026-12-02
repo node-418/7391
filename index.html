@@ -368,7 +368,7 @@ function render(){
   const esUrg=i=>!i.hecho&&i.dia&&diasItem(i)<=3;
   const urg=L.filter(esUrg).length,pend=L.filter(i=>!i.hecho).length+dk.filter(c=>!dHecho(c)).length,hechos=tot-pend;
   $('#navt').textContent=(k==='1'?'1a':'2a')+' quincena';
-  let h=`<div class="lt"><h1>7391</h1><div class="sync" id="sync">${esc(syncTxt)}</div></div>
+  let h=`<div class="lt"><h1>Mis pagos</h1><div class="sync" id="sync">${esc(syncTxt)}</div></div>
   <div class="seg"><span class="ind" id="ind" style="transform:translateX(${from==='2'?'100%':'0'})"></span><button data-a="sel" data-k="1">1a<small>${fCorta(f1)}</small></button><button data-a="sel" data-k="2">2a<small>${fCorta(f2)}</small></button></div>
   <div class="pane ${from!==k?(k==='2'?'inR':'inL'):''}">
   <div class="card"><div class="sum"><div class="ring"><svg width="84" height="84"><circle cx="42" cy="42" r="${R}" fill="none" stroke="color-mix(in srgb,var(--tintfill) 22%,transparent)" stroke-width="10"/><circle cx="42" cy="42" r="${R}" fill="none" stroke="var(--tintfill)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" style="transition:stroke-dashoffset .6s cubic-bezier(.3,1,.4,1)"/></svg><b class="rnd"><span>${pct}%<small>${ok} de ${tot}</small></span></b></div>
