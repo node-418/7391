@@ -413,7 +413,8 @@ $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
 document.addEventListener('change',e=>{
   if(e.target.name==='ec')$('#ecw').style.display=e.target.value==='__nueva'?'block':'none';
   if(e.target.name==='ed'){$('#hw').style.display=e.target.value==='hasta'?'block':'none';$('#pw').style.display=e.target.value==='pagos'?'block':'none';pHint()}
-  if(e.target.id==='emeta'){$('#mw').style.display=e.target.checked?'block':'none';mHint()}
+  if(e.target.id==='emeta'){const on=e.target.checked;$('#mw').style.display=on?'block':'none';$('#emw').style.display=on?'none':'flex';
+    if(on&&!$('#mtot').value&&$('#em').value)$('#mtot').value=$('#em').value;if(!on&&!$('#em').value&&$('#mtot').value)$('#em').value=$('#mtot').value;mHint()}
   if(e.target.name==='mq'||e.target.name==='eq'||e.target.id==='mym')mHint();
   if(e.target.id==='edom'){$('#edl').textContent=e.target.checked?'Día de cobro':'Día límite';$('#edomh').style.display=e.target.checked?'block':'none'}
   if(e.target.id==='rf'&&e.target.files[0]){const r=new FileReader();r.onload=()=>{$('#rj').value=r.result};r.readAsText(e.target.files[0])}
@@ -423,7 +424,7 @@ function shEdit(id){const i=id&&lista().find(x=>x.id===id),k=state.sel;
   sheet(`${shh(i?'Editar pago':'Nuevo pago',`data-a="guarda" data-id="${id||''}"`)}
   <div class="grp">
     <label class="fr"><input id="en" value="${esc(i?i.nombre:'')}" placeholder="Concepto"></label>
-    <label class="fr"><span>Monto</span><input id="em" class="r" type="number" inputmode="decimal" value="${i&&+i.monto?i.monto:''}" placeholder="Opcional"></label>
+    <label class="fr" id="emw" style="display:${i&&i.meta?'none':'flex'}"><span>Monto</span><input id="em" class="r" type="number" inputmode="decimal" value="${i&&+i.monto?i.monto:''}" placeholder="Opcional"></label>
     <label class="fr"><span id="edl">${i&&i.dom?'Día de cobro':'Día límite'}</span><input id="ed2" class="r" type="number" inputmode="numeric" min="1" max="31" value="${i&&i.dia?i.dia:''}" placeholder="Ninguno"></label>
   </div>
   <div class="gh">Tipo</div>
