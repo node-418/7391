@@ -11,8 +11,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
 <style>
 /* ===== iOS system palette ===== */
 :root{
@@ -24,12 +24,13 @@
   /* aliases used by logic-generated markup */
   --tx:var(--label);--mut:var(--label2);--line:var(--sep);--acc:var(--tintfill);--acc2:#FFD60A;--warn:var(--red);--ok:var(--green);--solid:var(--card);
 }
-@media (prefers-color-scheme:dark){:root{
+/* modo oscuro siempre */
+:root{color-scheme:dark;
   --bg:#000000;--card:#1C1C1E;--card2:#2C2C2E;--sheet:#1C1C1E;--fill:rgba(120,120,128,.24);--fill2:rgba(118,118,128,.18);--fill3:rgba(118,118,128,.32);
   --label:#FFFFFF;--label2:rgba(235,235,245,.6);--label3:rgba(235,235,245,.3);--sep:rgba(84,84,88,.6);
   --tint:#FFD60A;--tintfill:#FFD60A;--blue:#0A84FF;--green:#30D158;--red:#FF453A;--orange:#FF9F0A;--purple:#BF5AF2;--indigo:#5E5CE6;--gray:#8E8E93;
   --glass:rgba(40,40,44,.55);--glassb:rgba(255,255,255,.14);--glassline:rgba(255,255,255,.08);--thumb:#636366;--shadow:none;
-}}
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--label);font:17px/1.29 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;letter-spacing:-.41px;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 .rnd{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif}
@@ -169,7 +170,6 @@ body.scrolled .nav .nt2{opacity:1;transform:none}
 .gh{font-size:13px;color:var(--label2);text-transform:uppercase;letter-spacing:-.08px;margin:22px 16px 7px}
 .gf,.hint{font-size:13px;color:var(--label2);letter-spacing:-.08px;margin:7px 16px 0;line-height:18px}
 .grp{background:var(--card2);border-radius:26px;overflow:hidden}
-@media (prefers-color-scheme:light){.grp{background:#fff}}
 .fr{display:flex;align-items:center;gap:12px;min-height:50px;padding:4px 16px;position:relative;font-size:17px;margin:0;color:var(--label);font-weight:400;letter-spacing:-.41px}
 .fr+.fr:before,.fr+div>.fr:first-child:before,div+.fr:before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
 .fr>span:first-child{flex:none}
@@ -193,7 +193,6 @@ input,textarea{font-size:16px!important}
 .opts.wrap{background:none;flex-wrap:wrap;gap:8px;padding:0}
 .opts.wrap label{flex:0 0 auto}
 .opts.wrap span{padding:8px 16px;background:var(--card2);border:.5px solid var(--sep)}
-@media (prefers-color-scheme:light){.opts.wrap span{background:#fff}}
 .opts.wrap input:checked+span{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:none}
 .opts.msic{flex-wrap:nowrap}
 .pad{padding:12px}
@@ -207,11 +206,9 @@ input,textarea{font-size:16px!important}
 .btn.del{background:var(--fill);color:var(--red)}
 .two{display:flex;gap:10px}.two>*{flex:1}
 .menu{background:var(--card2);border-radius:26px;overflow:hidden;margin-top:6px}
-@media (prefers-color-scheme:light){.menu{background:#fff}}
 .menu .btn{margin:0;border-radius:0;background:none;color:var(--label);justify-content:flex-start;font-weight:400;padding:0 16px;position:relative}
 .menu .btn+.btn:before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
 #sh .card{background:var(--card2);box-shadow:none}
-@media (prefers-color-scheme:light){#sh .card{background:#fff}}
 .hi{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:50px;padding:8px 16px;position:relative}
 .hi+.hi:before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
 .x{border:0;background:var(--fill);color:var(--label2);width:26px;height:26px;border-radius:50%;font-size:12px;margin-left:12px}
@@ -227,7 +224,7 @@ label{display:block}
 
 /* ===== Toasts ===== */
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-12px) scale(.9);background:#000;color:#fff;padding:12px 20px;border-radius:100px;font-size:15px;font-weight:600;opacity:0;transition:.35s cubic-bezier(.3,1.4,.5,1);pointer-events:none;z-index:12;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.3)}
-@media (prefers-color-scheme:dark){.toast{background:#1C1C1E;border:.5px solid rgba(255,255,255,.12)}}
+.toast{background:#1C1C1E;border:.5px solid rgba(255,255,255,.12)}
 .toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
 #undo{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:.3s cubic-bezier(.3,1.3,.5,1);z-index:8;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 18px;border-radius:100px;font-size:15px;font-weight:500;white-space:nowrap;color:var(--label)}
 #undo.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -238,13 +235,12 @@ label{display:block}
 .pane.inL{animation:inL .4s cubic-bezier(.2,.9,.3,1)}
 @keyframes inR{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
 @keyframes inL{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
-#sh>input{width:100%;background:var(--card2);border:0;border-radius:16px;padding:14px 16px;color:var(--label);outline:none}
-@media (prefers-color-scheme:light){#sh>input{background:#fff}}
+#sh>input,#sh>select{width:100%;-webkit-appearance:none;appearance:none;font:inherit;background:var(--card2);border:0;border-radius:16px;padding:14px 16px;color:var(--label);outline:none}
 #sh>label{font-size:13px;color:var(--label2);text-transform:uppercase;letter-spacing:-.08px;margin:18px 16px 7px}
 #sh>h2:first-child+.hint,#sh>h2:first-child+.gf{text-align:center;margin-bottom:12px}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .m-t{color:#30B0C7;font-weight:600}
-@media (prefers-color-scheme:dark){.m-t{color:#40C8E0}}
+.m-t{color:#40C8E0}
 .mbar{height:4px;border-radius:4px;background:var(--fill3);margin:6px 0 2px;overflow:hidden;max-width:220px}
 .mbar i{display:block;height:100%;background:#30B0C7;border-radius:4px;transition:width .5s}
 </style>
@@ -272,8 +268,13 @@ const otraK=k=>k==='1'?'2':'1';
 const DAY=864e5;
 const hoy0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const finMes=(y,m)=>new Date(y,m+1,0).getDate();
-function payday(k,y,m){return new Date(y,m,k==='1'?14:finMes(y,m))}
-function inicial(){const d=new Date(),dia=d.getDate();return dia>=14&&dia<finMes(d.getFullYear(),d.getMonth())?'1':'2'}
+// Día de pago de cada quincena (Ajustes). 0 = último día del mes. Por omisión: 14 y último día.
+const DIAS_DEF={'1':14,'2':0};
+const diaQ=k=>{const d=state&&state.dias&&state.dias[k];return d===undefined||d===null?DIAS_DEF[k]:+d};
+function payday(k,y,m){const f=finMes(new Date(y,m,1).getFullYear(),new Date(y,m,1).getMonth()),d=diaQ(k);return new Date(y,m,d&&d<f?d:f)}
+// la quincena vigente es la que se pagó más recientemente (hoy cuenta)
+function ultimoPago(k){const t=hoy0();let p=payday(k,t.getFullYear(),t.getMonth());if(p>t)p=payday(k,t.getFullYear(),t.getMonth()-1);return p}
+function inicial(){return ultimoPago('1')>ultimoPago('2')?'1':'2'}
 function fechaLista(k){ // fecha de la quincena vigente (si es la activa) o la próxima
   const t=hoy0(),y=t.getFullYear(),m=t.getMonth();
   let p=payday(k,y,m);
@@ -288,7 +289,7 @@ const EMOS=['💵','🏠','💳','💡','📡','💧','🅿️','🛡️','🏦'
 const AUTO=[[/ahorro|meta/i,'🎯'],[/pr[eé]stamo|cr[eé]dito hipot/i,'🏦'],[/renta|casa/i,'🏠'],[/luz/i,'💡'],[/internet|cable|tel[eé]fono/i,'📡'],[/agua|servicios/i,'💧'],[/estacionamiento|pensi/i,'🅿️'],[/seguro/i,'🛡️'],[/youtube/i,'▶️'],[/netflix|spotify|disney/i,'🎬'],[/vuelo/i,'✈️'],[/auto|carro|gasolina/i,'🚗'],[/verificar|revisar|pedir/i,'🔔'],[/tdc|tarjeta|cr[eé]dito|amex/i,'💳']];
 const icono=i=>i.ic||(AUTO.find(([r])=>r.test(i.nombre))||[,'💵'])[1];
 
-let state={listas:{'1':[],'2':[]},dep:{'1':{},'2':{}},sel:inicial(),_ts:0};
+let state={listas:{'1':[],'2':[]},dep:{'1':{},'2':{}},sel:'1',_ts:0};state.sel=inicial();
 try{const s=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(KEY_ANT));if(s&&s.listas)state=s}catch(e){}
 let filtro='todos';
 
@@ -515,7 +516,14 @@ function shMenu(){sheet(`${shh('Opciones')}<div class="menu">
   <button class="btn" data-a="descarga">⤒&nbsp; Guardar respaldo en Archivos</button>
   <button class="btn" data-a="copia">⧉&nbsp; Copiar respaldo</button>
   <button class="btn" data-a="impFile">⤓&nbsp; Importar respaldo (archivo)</button>
-  <button class="btn" data-a="impPaste">📋&nbsp; Importar respaldo (portapapeles)</button></div>`)}
+  <button class="btn" data-a="impPaste">📋&nbsp; Importar respaldo (portapapeles)</button>
+  <button class="btn" data-a="ajustes">⚙︎&nbsp; Ajustes</button></div>`)}
+function shAjustes(){const o=(a,b,sel)=>{let h='';for(let d=a;d<=b;d++)h+=`<option value="${d}" ${d===sel?'selected':''}>Día ${d}</option>`;return h};
+  const d1=diaQ('1'),d2=diaQ('2');
+  sheet(`${shh('Ajustes')}<label>Día de pago de la 1a quincena</label><select id="aj1">${o(1,27,d1)}</select>
+  <label>Día de pago de la 2a quincena</label><select id="aj2">${o(2,30,d2)}<option value="0" ${d2===0?'selected':''}>Último día del mes</option></select>
+  <div class="hint">Si un mes tiene menos días, se usa el último día de ese mes. La 2a debe caer después de la 1a.</div>
+  <button class="btn gold" data-a="ajOk">Guardar</button>`)}
 function shHist(){const H=state.hist||[];
   sheet(`${shh('Historial')}<div class="gf" style="margin-bottom:10px">Se guarda cada vez que empiezas una nueva quincena.</div>
   <div class="card">${H.length?H.map((x,ix)=>`<div class="hi" data-a="histVer" data-ix="${ix}"><div><div>${NOM[x.k]} · ${esc(x.fecha)}</div><div style="font-size:13px;color:var(--label2)">${x.ok} de ${x.tot} · pagado ${fmt(x.pag)}</div></div><span class="chev">›</span></div>`).join(''):'<div class="empty">Aún no hay historial.</div>'}</div>`)}
@@ -529,6 +537,9 @@ document.addEventListener('click',e=>{
   switch(a){
     case'cerrar':close();break;
     case'menu':shMenu();break;
+    case'ajustes':shAjustes();break;
+    case'ajOk':{const a=+$('#aj1').value,b=+$('#aj2').value;if(b!==0&&b<=a){toast('La 2a debe ser después de la 1a');break}
+      state.dias={'1':a,'2':b};state.sel=inicial();close();save();toast('✓ Días guardados');break}
     case'sel':state.sel=el.dataset.k;filtro='todos';save();break;
     case'filt':filtro=el.dataset.f;render();break;
     case'cp':e.stopPropagation();navigator.clipboard.writeText(el.dataset.v).then(()=>toast('Copiado: '+el.dataset.v),()=>toast('No se pudo copiar'));break;
