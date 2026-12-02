@@ -1,6 +1,6 @@
 // Sube este número cada vez que cambies la app para forzar la actualización
-const VERSION = 'app7391-v10';
-const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/bancos/santander.svg', './icons/bancos/nu.svg', './icons/bancos/hsbc.svg', './icons/bancos/mercadopago.svg', './icons/bancos/bancoppel.svg'];
+const VERSION = 'app7391-v11';
+const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/bancos/afirme.png', './icons/bancos/azteca.png', './icons/bancos/banamex.png', './icons/bancos/bancoppel.svg', './icons/bancos/banregio.png', './icons/bancos/bbva.png', './icons/bancos/hsbc.svg', './icons/bancos/inbursa.png', './icons/bancos/klar.png', './icons/bancos/mercadopago.svg', './icons/bancos/nu.svg', './icons/bancos/rappicard.png', './icons/bancos/santander.svg', './icons/bancos/scotiabank.png', './icons/bancos/spin.png', './icons/bancos/stori.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));

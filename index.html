@@ -294,21 +294,22 @@ function fechaLista(k){ // fecha de la quincena vigente (si es la activa) o la p
 const fCorta=d=>d.getDate()+' '+MES[d.getMonth()];
 const BCOL=['#0b4fb3','#8a1fd1','#d4142a','#0f9d76','#e06a00','#3b3b46'];
 // Bancos conocidos de México: [nombre, color, abreviatura, logo (icons/bancos) o '', otros nombres]
-const BANCOS=[['BBVA','#0b4fb3','BBVA',''],['Banorte','#c4001a','BNTE',''],['Santander','#d4142a','SAN','santander'],
- ['Banamex','#0a3c7d','BMX','','citibanamex,citi'],['HSBC','#db0011','HSBC','hsbc'],['Scotiabank','#ec111a','SCO','','scotia'],
- ['Inbursa','#003c71','INB',''],['Banco Azteca','#0f9d76','AZT','','azteca'],['BanCoppel','#1d4f91','BCP','bancoppel','coppel'],
- ['Afirme','#00843d','AFI',''],['Banregio','#f37021','BRG',''],['BanBajío','#5b2c86','BB','','bajio,banbajio'],
- ['Nu','#8a1fd1','Nu','nu','nubank'],['Hey Banco','#1a1a1a','hey','','hey'],['Mercado Pago','#00b1ea','MP','mercadopago','mercadopago'],
- ['Spin by OXXO','#e4002b','SPIN','','spin,oxxo'],['Stori','#00a19a','Stori',''],['Klar','#2b2b2b','Klar',''],['RappiCard','#ff441f','Rappi','','rappi']]
+const BANCOS=[['BBVA','#0b4fb3','BBVA','bbva.png'],['Banorte','#c4001a','BNTE',''],['Santander','#d4142a','SAN','santander.svg'],
+ ['Banamex','#0a3c7d','BMX','banamex.png','citibanamex,citi'],['HSBC','#db0011','HSBC','hsbc.svg'],['Scotiabank','#ec111a','SCO','scotiabank.png','scotia'],
+ ['Inbursa','#003c71','INB','inbursa.png'],['Banco Azteca','#0f9d76','AZT','azteca.png','azteca'],['BanCoppel','#1d4f91','BCP','bancoppel.svg','coppel'],
+ ['Afirme','#00843d','AFI','afirme.png'],['Banregio','#f37021','BRG','banregio.png'],['BanBajío','#5b2c86','BB','','bajio,banbajio'],
+ ['Nu','#8a1fd1','Nu','nu.svg','nubank'],['Hey Banco','#ffffff','hey','','hey'],['Mercado Pago','#00b1ea','MP','mercadopago.svg','mercadopago'],
+ ['Spin by OXXO','#e4002b','SPIN','spin.png','spin,oxxo'],['Stori','#00a19a','Stori','stori.png'],['Klar','#2b2b2b','Klar','klar.png'],['RappiCard','#ff441f','Rappi','rappicard.png','rappi']]
  .map(([n,c,a,l,o])=>({n,c,a,l,o:(o?o.split(','):[])}));
 const nrm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const banco=c=>{const k=nrm(c);return BANCOS.find(b=>nrm(b.n)===k||b.o.includes(k))};
 const bkey=c=>{const b=banco(c);return b?nrm(b.n):nrm(c)}; // mismo banco aunque se escriba distinto
 const bcol=c=>(banco(c)||{}).c||BCOL[[...c].reduce((a,x)=>a+x.charCodeAt(0),0)%BCOL.length];
+const claro=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>180}; // fondo claro → letras negras
 // insignia del banco: logo si hay, si no color + abreviatura
 function blogo(c,cls=''){const b=banco(c);
-  if(b&&b.l)return `<i class="bl img ${cls}"><img src="icons/bancos/${b.l}.svg" alt=""></i>`;
-  return `<i class="bl ${cls}" style="--bc:${bcol(c)}">${esc(b?b.a:c.slice(0,4).toUpperCase())}</i>`}
+  if(b&&b.l)return `<i class="bl img ${cls}"><img src="icons/bancos/${b.l}" alt=""></i>`;
+  return `<i class="bl ${cls}" style="--bc:${bcol(c)};color:${claro(bcol(c))?'#000':'#fff'}">${esc(b?b.a:c.slice(0,4).toUpperCase())}</i>`}
 const EMOS=['💵','🏠','💳','💡','📡','💧','🅿️','🛡️','🏦','👩','👧','🚗','✈️','▶️','🎬','🔔','🛒','🍼','🎓','⚕️','📱','🏋️','🎁','📌'];
 const AUTO=[[/ahorro|meta/i,'🎯'],[/pr[eé]stamo|cr[eé]dito hipot/i,'🏦'],[/renta|casa/i,'🏠'],[/luz/i,'💡'],[/internet|cable|tel[eé]fono/i,'📡'],[/agua|servicios/i,'💧'],[/estacionamiento|pensi/i,'🅿️'],[/seguro/i,'🛡️'],[/youtube/i,'▶️'],[/netflix|spotify|disney/i,'🎬'],[/vuelo/i,'✈️'],[/auto|carro|gasolina/i,'🚗'],[/verificar|revisar|pedir/i,'🔔'],[/tdc|tarjeta|cr[eé]dito|amex/i,'💳']];
 const icono=i=>i.ic||(AUTO.find(([r])=>r.test(i.nombre))||[,'💵'])[1];
