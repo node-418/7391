@@ -136,6 +136,16 @@ body.scrolled .nav .nt2{opacity:1;transform:none}
 .drow .chk{border-color:color-mix(in srgb,var(--bc) 55%,var(--label) 45%)}
 .drow.done .chk{background:var(--bc);border-color:var(--bc)}
 .drow .bk{width:30px;height:30px;border-radius:8px;background:var(--bc);color:#fff;font-weight:800;font-size:9px;letter-spacing:-.2px;display:grid;place-items:center;flex:none}
+.drow .bk.bl.img{background:#fff;padding:3px}
+.bl{font-style:normal;display:inline-grid;place-items:center;flex:none;width:var(--s,30px);height:var(--s,30px);border-radius:28%;background:var(--bc,#3b3b46);color:#fff;font-weight:800;font-size:calc(var(--s,30px)*.3);letter-spacing:-.3px;overflow:hidden;vertical-align:middle;line-height:1}
+.bl.img{background:#fff}.bl img{width:100%;height:100%;object-fit:contain;display:block}
+.bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;margin:10px 0 4px}
+.bgrid button{border:0;background:none;color:var(--label);display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;line-height:13px;padding:6px 2px;border-radius:14px;position:relative;text-align:center}
+.bgrid button .bl{--s:46px;box-shadow:0 0 0 2px transparent;transition:box-shadow .15s}
+.bgrid button.on .bl{box-shadow:0 0 0 2.5px var(--bg),0 0 0 5px var(--tint)}
+.bgrid button.on:after{content:"✓";position:absolute;top:0;right:8px;width:18px;height:18px;border-radius:50%;background:var(--tint);color:#000;font-size:11px;font-weight:800;display:grid;place-items:center}
+.opts.wrap span{display:flex;align-items:center}.opts.wrap span .bl{--s:20px;margin:0 7px 0 -6px;font-size:6px;border-radius:6px}
+.m-b .bl{--s:14px;margin:-2px 4px 0 0;font-size:5px}
 .drow .nm{font-weight:600}
 .drow .dsub{font-size:13px;font-weight:600;color:var(--bc);margin-top:1px;filter:brightness(1.35)}
 .drow .nt{font-size:13px;line-height:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -283,8 +293,22 @@ function fechaLista(k){ // fecha de la quincena vigente (si es la activa) o la p
 }
 const fCorta=d=>d.getDate()+' '+MES[d.getMonth()];
 const BCOL=['#0b4fb3','#8a1fd1','#d4142a','#0f9d76','#e06a00','#3b3b46'];
-const BANCO_COL={bbva:'#0b4fb3',nu:'#8a1fd1',santander:'#d4142a',banorte:'#c4001a',hsbc:'#db0011',banamex:'#0a3c7d',citibanamex:'#0a3c7d',azteca:'#0f9d76',scotiabank:'#ec111a'};
-const bcol=c=>BANCO_COL[c.toLowerCase()]||BCOL[[...c].reduce((a,x)=>a+x.charCodeAt(0),0)%BCOL.length];
+// Bancos conocidos de México: [nombre, color, abreviatura, logo (icons/bancos) o '', otros nombres]
+const BANCOS=[['BBVA','#0b4fb3','BBVA',''],['Banorte','#c4001a','BNTE',''],['Santander','#d4142a','SAN','santander'],
+ ['Banamex','#0a3c7d','BMX','','citibanamex,citi'],['HSBC','#db0011','HSBC','hsbc'],['Scotiabank','#ec111a','SCO','','scotia'],
+ ['Inbursa','#003c71','INB',''],['Banco Azteca','#0f9d76','AZT','','azteca'],['BanCoppel','#1d4f91','BCP','bancoppel','coppel'],
+ ['Afirme','#00843d','AFI',''],['Banregio','#f37021','BRG',''],['BanBajío','#5b2c86','BB','','bajio,banbajio'],
+ ['Nu','#8a1fd1','Nu','nu','nubank'],['Hey Banco','#1a1a1a','hey','','hey'],['Mercado Pago','#00b1ea','MP','mercadopago','mercadopago'],
+ ['Spin by OXXO','#e4002b','SPIN','','spin,oxxo'],['Stori','#00a19a','Stori',''],['Klar','#2b2b2b','Klar',''],['RappiCard','#ff441f','Rappi','','rappi']]
+ .map(([n,c,a,l,o])=>({n,c,a,l,o:(o?o.split(','):[])}));
+const nrm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const banco=c=>{const k=nrm(c);return BANCOS.find(b=>nrm(b.n)===k||b.o.includes(k))};
+const bkey=c=>{const b=banco(c);return b?nrm(b.n):nrm(c)}; // mismo banco aunque se escriba distinto
+const bcol=c=>(banco(c)||{}).c||BCOL[[...c].reduce((a,x)=>a+x.charCodeAt(0),0)%BCOL.length];
+// insignia del banco: logo si hay, si no color + abreviatura
+function blogo(c,cls=''){const b=banco(c);
+  if(b&&b.l)return `<i class="bl img ${cls}"><img src="icons/bancos/${b.l}.svg" alt=""></i>`;
+  return `<i class="bl ${cls}" style="--bc:${bcol(c)}">${esc(b?b.a:c.slice(0,4).toUpperCase())}</i>`}
 const EMOS=['💵','🏠','💳','💡','📡','💧','🅿️','🛡️','🏦','👩','👧','🚗','✈️','▶️','🎬','🔔','🛒','🍼','🎓','⚕️','📱','🏋️','🎁','📌'];
 const AUTO=[[/ahorro|meta/i,'🎯'],[/pr[eé]stamo|cr[eé]dito hipot/i,'🏦'],[/renta|casa/i,'🏠'],[/luz/i,'💡'],[/internet|cable|tel[eé]fono/i,'📡'],[/agua|servicios/i,'💧'],[/estacionamiento|pensi/i,'🅿️'],[/seguro/i,'🛡️'],[/youtube/i,'▶️'],[/netflix|spotify|disney/i,'🎬'],[/vuelo/i,'✈️'],[/auto|carro|gasolina/i,'🚗'],[/verificar|revisar|pedir/i,'🔔'],[/tdc|tarjeta|cr[eé]dito|amex/i,'💳']];
 const icono=i=>i.ic||(AUTO.find(([r])=>r.test(i.nombre))||[,'💵'])[1];
@@ -341,7 +365,8 @@ function diasItem(i){if(!i.dia)return null;if(i.dom){const c=cobro(i.dia);return
 function finPagos(i){const restan=(+i.n||0)-(+i.k||0);const f=i.dia?cobro(i.dia).d:fechaLista(state.sel);const d=new Date(f.getFullYear(),f.getMonth()+Math.max(0,restan-1),1);return MES[d.getMonth()]+' '+d.getFullYear()}
 function diasPara(dia){const t=hoy0();let d=new Date(t.getFullYear(),t.getMonth(),Math.min(dia,finMes(t.getFullYear(),t.getMonth())));if(d<t)d=new Date(t.getFullYear(),t.getMonth()+1,Math.min(dia,finMes(t.getFullYear(),t.getMonth()+1)));return Math.round((d-t)/DAY)}
 function notaHTML(s){return esc(s).replace(/\b\d[\d\- ]{6,}\d\b/g,m=>`<span class="cp" data-a="cp" data-v="${m.replace(/[\s-]/g,'')}">${m}</span>`)}
-function cuentas(){const s=new Set(state.bancos||[]);['1','2'].forEach(k=>state.listas[k].forEach(i=>i.cuenta&&s.add(i.cuenta)));return[...s]}
+function cuentas(){const usado=new Map();['1','2'].forEach(k=>state.listas[k].forEach(i=>{if(i.cuenta&&!usado.has(bkey(i.cuenta)))usado.set(bkey(i.cuenta),i.cuenta)}));
+  const r=new Map();[...(state.bancos||[]),...usado.values()].forEach(c=>{const k=bkey(c);if(!r.has(k))r.set(k,usado.get(k)||c)});return[...r.values()]}
 
 /* ---- vista ---- */
 let lastSel=null;
@@ -381,7 +406,7 @@ function render(){
   const pasa=i=>filtro==='todos'||(filtro==='pend'?!i.hecho:filtro==='hechos'?i.hecho:esUrg(i));
   const dV=dk.filter(c=>filtro==='todos'||(filtro==='pend'?!dHecho(c):filtro==='hechos'?dHecho(c):false));
   const depHTML=dV.map(c=>{const it=deps[c],s=it.reduce((a,i)=>a+mto(i),0),d=dHecho(c);
-      return `<div class="drow ${d?'done':''}" data-a="togD" data-c="${esc(c)}" style="--bc:${bcol(c)}"><div class="chk">${CHK}</div><div class="bk">${esc(c.slice(0,4).toUpperCase())}</div><div class="inf" style="padding-top:2px"><div class="nm">Depositar a ${esc(c)}</div><div class="dsub">${d?'Depositado':'Primero, antes de pagar'}</div><div class="nt">${it.map(i=>esc(i.nombre)).join(' + ')}</div></div><div class="amt">${fmt(s)}</div></div>`}).join('');
+      return `<div class="drow ${d?'done':''}" data-a="togD" data-c="${esc(c)}" style="--bc:${bcol(c)}"><div class="chk">${CHK}</div>${blogo(c,'bk')}<div class="inf" style="padding-top:2px"><div class="nm">Depositar a ${esc(c)}</div><div class="dsub">${d?'Depositado':'Primero, antes de pagar'}</div><div class="nt">${it.map(i=>esc(i.nombre)).join(' + ')}</div></div><div class="amt">${fmt(s)}</div></div>`}).join('');
   const V=L.filter(pasa);
   if(!state.listas['1'].length&&!state.listas['2'].length){h+=`<div class="card" style="padding:22px 18px;text-align:center"><div style="font-size:40px">📥</div><div style="font-size:20px;font-weight:700;margin:6px 0 4px">Importa tus datos</div><div style="color:var(--label2);font-size:15px;margin-bottom:14px">Elige tu archivo de respaldo (.json) o pega el texto que copiaste.</div><button class="btn gold" data-a="impFile">Elegir archivo</button><button class="btn sec2" data-a="impPaste">Pegar del portapapeles</button></div>`;$('#app').innerHTML=h+'</div>';lastSel=k;return}
   const TT={todos:'Pagos',pend:'Pendientes',hechos:'Hechos',urg:'Por vencer'};
@@ -392,7 +417,7 @@ function render(){
     if(i.dia&&i.dom){const c=cobro(i.dia),n=Math.round((c.d-hoy0())/DAY),mv=c.d.getTime()!==c.orig.getTime();
       m.push(`<span class="d ${i.hecho?'':n<=3?'m-o':'m-p'}">🔁 ${n===0?'Se cobra hoy':n===1?'Se cobra mañana':DSEM[c.d.getDay()]+' '+c.d.getDate()+' '+MES[c.d.getMonth()]}${mv&&!i.hecho?` (${c.orig.getDate()} inhábil)`:''}</span>`)}
     else if(i.dia){const n=diasPara(i.dia);m.push(i.hecho?`<span class="d">Día ${i.dia}</span>`:n===0?`<span class="d m-r">Vence hoy</span>`:n<=3?`<span class="d m-o">Vence en ${n} día${n>1?'s':''}</span>`:`<span class="d">Día ${i.dia}</span>`)}
-    if(i.cuenta)m.push(`<span class="d m-b">${esc(i.cuenta)}</span>`);
+    if(i.cuenta)m.push(`<span class="d m-b">${blogo(i.cuenta)}${esc(i.cuenta)}</span>`);
     if(i.meta){const x=metaInfo(i),f=metaFecha(i.meta);m.push(`<span class="d m-t">🎯 ${fmt(+i.ahorrado||0)} de ${fmt(i.meta.tot)}</span><span class="d">${x.falta?x.n+(x.n===1?' aportación':' aportaciones')+' · '+(i.meta.q==='1'?'1a':'2a')+' '+MES[f.getMonth()]+' '+f.getFullYear():'¡Meta lograda!'}</span>`)}
     if(i.dur==='pagos')m.push(`<span class="d m-i">${Math.min((+i.k||0)+1,i.n)} de ${i.n} · fin ${finPagos(i)}</span>`);
     if(i.dur==='una')m.push('<span class="d">Una vez</span>');
@@ -447,8 +472,10 @@ function shEdit(id){const i=id&&lista().find(x=>x.id===id),k=state.sel;
   </div>
   <div class="gf" id="edomh" style="display:${i&&i.dom?'block':'none'}">El banco lo cobra solo. Si el día cae en fin de semana o festivo bancario, se muestra el siguiente día hábil.</div>
   <div class="gh">Se paga con</div>
-  <div class="opts wrap">${[['','Directo'],...cuentas().map(c=>[c,c]),['__nueva','＋ Otra']].map(([v,t])=>`<label><input type="radio" name="ec" value="${esc(v)}" ${((i&&i.cuenta)||'')===v?'checked':''}><span>${esc(t)}</span></label>`).join('')}</div>
-  <div id="ecw" style="display:none;margin-top:10px"><div class="grp"><label class="fr"><input id="ecn" placeholder="Nombre del banco"></label></div></div>
+  <div class="opts wrap">${[['','Directo'],...cuentas().map(c=>[c,c]),['__nueva','＋']].map(([v,t])=>`<label><input type="radio" name="ec" value="${esc(v)}" ${((i&&i.cuenta)||'')===v?'checked':''}><span>${v&&v!=='__nueva'?blogo(v):''}${esc(t)}</span></label>`).join('')}</div>
+  <div id="ecw" style="display:none;margin-top:6px">${(()=>{const ya=new Set(cuentas().map(bkey)),L2=BANCOS.filter(b=>!ya.has(bkey(b.n)));
+    return L2.length?`<div class="bgrid" id="ecg">${L2.map(b=>`<button type="button" data-a="ecPick" data-n="${esc(b.n)}">${blogo(b.n)}${esc(b.n)}</button>`).join('')}</div>`:''})()}
+    <div class="grp"><label class="fr"><input id="ecn" placeholder="Otro banco (escribe el nombre)"></label></div></div>
   <div class="gf">Con otro banco, se suma a su “Depositar a…” para pasarle el dinero primero.</div>
   <div class="gh">Quincena</div>
   <div class="opts">${[['1','1a'],['2','2a'],['ambas','Ambas']].map(([v,t])=>`<label><input type="radio" name="eq" value="${v}" ${qv===v?'checked':''}><span>${t}</span></label>`).join('')}</div>
@@ -508,7 +535,7 @@ function mHint(){const e=$('#mh');if(!e)return;const tot=parseFloat($('#mtot').v
 document.addEventListener('input',e=>{if(['mtot','mah'].includes(e.target.id))mHint()});
 function importarTexto(t){let s;try{s=JSON.parse(String(t).trim());if(s&&s.json)s=JSON.parse(s.json);if(!s||!s.listas)throw 0}catch(e){toast('Ese archivo no es un respaldo válido');return}
   const n=s.listas['1'].length+s.listas['2'].length;
-  if(!state.listas['1'].length&&!state.listas['2'].length){state=s;state._ts=Date.now();save();toast(`✓ ${n} pagos importados`);return}
+  if(!state.listas['1'].length&&!state.listas['2'].length){state=s;state._ts=Date.now();save();toast(`✓ ${n} pagos importados`);setTimeout(bienvenida,900);return}
   window._imp=s;sheet(`${shh('Importar respaldo')}<div class="gf" style="text-align:center;margin:10px 16px 16px">El respaldo tiene ${n} pagos. Va a reemplazar todo lo que tienes ahora en la app.</div><button class="btn gold" data-a="impOk">Reemplazar e importar</button><button class="btn sec2" data-a="cerrar">Cancelar</button>`)}
 function shMenu(){sheet(`${shh('Opciones')}<div class="menu">
   <button class="btn" data-a="hist">🕘&nbsp; Historial de quincenas</button>
@@ -520,10 +547,21 @@ function shMenu(){sheet(`${shh('Opciones')}<div class="menu">
   <button class="btn" data-a="ajustes">⚙︎&nbsp; Ajustes</button></div>`)}
 function shAjustes(){const o=(a,b,sel)=>{let h='';for(let d=a;d<=b;d++)h+=`<option value="${d}" ${d===sel?'selected':''}>Día ${d}</option>`;return h};
   const d1=diaQ('1'),d2=diaQ('2');
-  sheet(`${shh('Ajustes')}<label>Día de pago de la 1a quincena</label><select id="aj1">${o(1,27,d1)}</select>
+  sheet(`${shh('Ajustes')}<div class="menu"><button class="btn" data-a="misBancos">🏦&nbsp; Mis bancos <span style="margin-left:auto;color:var(--label2)">${(state.bancos||[]).length} ›</span></button></div>
+  <label>Día de pago de la 1a quincena</label><select id="aj1">${o(1,27,d1)}</select>
   <label>Día de pago de la 2a quincena</label><select id="aj2">${o(2,30,d2)}<option value="0" ${d2===0?'selected':''}>Último día del mes</option></select>
   <div class="hint">Si un mes tiene menos días, se usa el último día de ese mes. La 2a debe caer después de la 1a.</div>
   <button class="btn gold" data-a="ajOk">Guardar</button>`)}
+// Elegir "mis bancos" (bienvenida o Ajustes)
+function usados(c){let n=0;['1','2'].forEach(k=>state.listas[k].forEach(i=>{if(i.cuenta&&bkey(i.cuenta)===bkey(c))n++}));return n}
+function shBancos(bienv){const mios=new Set([...(state.bancos||[]),...cuentas()].map(bkey));
+  const extra=[...new Set([...(state.bancos||[]),...cuentas()])].filter(c=>!banco(c));
+  const cel=n=>`<button type="button" class="${mios.has(bkey(n))?'on':''}" data-a="bkTog" data-n="${esc(n)}">${blogo(n)}${esc(n)}</button>`;
+  sheet(`${bienv?'<h2>¿Qué bancos usas?</h2>':shh('Mis bancos')}<div class="hint" style="margin:4px 4px 0">${bienv?'Toca los tuyos. Saldrán al elegir con qué se paga cada pago. Puedes cambiarlos cuando quieras en ⋯ → Ajustes → Mis bancos.':'Los que marques salen al elegir con qué se paga. Un banco que ya usa algún pago no se puede quitar.'}</div>
+  <div class="bgrid" id="bkg">${BANCOS.map(b=>cel(b.n)).join('')}${extra.map(cel).join('')}</div>
+  <div class="grp"><label class="fr"><input id="bkn" placeholder="＋ Otro banco (escribe el nombre)"></label></div>
+  <button class="btn gold" data-a="bkOk">${bienv?'Listo':'Guardar'}</button>${bienv?'<button class="btn sec2" data-a="bkSkip">Omitir</button>':''}`)}
+function bienvenida(){if(!state.bancosOk)shBancos(true)}
 function shHist(){const H=state.hist||[];
   sheet(`${shh('Historial')}<div class="gf" style="margin-bottom:10px">Se guarda cada vez que empiezas una nueva quincena.</div>
   <div class="card">${H.length?H.map((x,ix)=>`<div class="hi" data-a="histVer" data-ix="${ix}"><div><div>${NOM[x.k]} · ${esc(x.fecha)}</div><div style="font-size:13px;color:var(--label2)">${x.ok} de ${x.tot} · pagado ${fmt(x.pag)}</div></div><span class="chev">›</span></div>`).join(''):'<div class="empty">Aún no hay historial.</div>'}</div>`)}
@@ -538,6 +576,13 @@ document.addEventListener('click',e=>{
     case'cerrar':close();break;
     case'menu':shMenu();break;
     case'ajustes':shAjustes();break;
+    case'misBancos':shBancos(false);break;
+    case'bkTog':{const n=el.dataset.n;if(el.classList.contains('on')&&usados(n)){toast(`Lo usa${usados(n)>1?'n '+usados(n)+' pagos':' 1 pago'}`);break}el.classList.toggle('on');vibrar();break}
+    case'bkOk':{const sel=[...document.querySelectorAll('#bkg .on')].map(b=>b.dataset.n),nv=$('#bkn').value.trim();
+      if(nv&&!sel.some(x=>bkey(x)===bkey(nv)))sel.push((banco(nv)||{}).n||nv);
+      state.bancos=sel;state.bancosOk=true;close();save();toast('✓ Bancos guardados');break}
+    case'bkSkip':state.bancosOk=true;close();save();break;
+    case'ecPick':{const was=el.classList.contains('on');document.querySelectorAll('#ecg .on').forEach(b=>b.classList.remove('on'));if(!was){el.classList.add('on');$('#ecn').value=''}break}
     case'ajOk':{const a=+$('#aj1').value,b=+$('#aj2').value;if(b!==0&&b<=a){toast('La 2a debe ser después de la 1a');break}
       state.dias={'1':a,'2':b};state.sel=inicial();close();save();toast('✓ Días guardados');break}
     case'sel':state.sel=el.dataset.k;filtro='todos';save();break;
@@ -580,7 +625,7 @@ document.addEventListener('click',e=>{
       const esMeta=$('#emeta').checked,mtot=parseFloat($('#mtot').value)||0,mym=$('#mym').value;
       if(esMeta&&(!mtot||!mym))return toast('Pon la cantidad y el mes de la meta');
       let cta=document.querySelector('[name=ec]:checked')?.value||'';
-      if(cta==='__nueva'){cta=$('#ecn').value.trim();if(!cta)return toast('Escribe el nombre del banco')}
+      if(cta==='__nueva'){const pk=document.querySelector('#ecg .on');cta=(pk?pk.dataset.n:$('#ecn').value).trim();if(!cta)return toast('Elige o escribe un banco')}
       if(cta){state.bancos=state.bancos||[];if(!state.bancos.includes(cta))state.bancos.push(cta)}
       const i0=id&&L.find(x=>x.id===id);
       const dia=Math.min(31,Math.max(0,parseInt($('#ed2').value)||0))||'';
@@ -615,7 +660,7 @@ document.addEventListener('click',e=>{
     case'impFile':{const inp=document.createElement('input');inp.type='file';inp.accept='.json,.txt,application/json,text/plain';
       inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importarTexto(r.result);r.readAsText(f)};inp.click();close();break}
     case'impPaste':navigator.clipboard.readText().then(importarTexto,()=>toast('No se pudo leer el portapapeles'));close();break;
-    case'impOk':state=window._imp;window._imp=null;state._ts=Date.now();close();save();toast('✓ Datos importados');break;
+    case'impOk':state=window._imp;window._imp=null;state._ts=Date.now();close();save();toast('✓ Datos importados');setTimeout(bienvenida,900);break;
     case'hist':shHist();break;
     case'histVer':{const x=state.hist[+el.dataset.ix];sheet(`<h2>${NOM[x.k]} · ${esc(x.fecha)}</h2><div class="hint" style="margin-bottom:10px">${x.ok}/${x.tot} hechos · pagado ${fmt(x.pag)}</div><div class="card">${x.items.map(i=>`<div class="hi"><div><span style="${i.h?'':'color:var(--mut)'}">${i.h?'✓ ':'○ '}${esc(i.n)}</span>${i.g&&i.g.length?`<div class="nt" style="margin:2px 0 0 18px">${i.g.map(g=>esc(g.c||'Gasto')+' '+fmt(g.m)).join(' · ')}</div>`:''}</div><span class="amt">${i.m?fmt(i.m):''}</span></div>`).join('')}</div><button class="btn sec2" data-a="hist">‹ Volver</button>`);break}
     case'copia':navigator.clipboard.writeText(JSON.stringify(state)).then(()=>{close();toast('Respaldo copiado · pégalo en Notas')},()=>sheet(`<h2>Respaldo</h2><div class="hint">Copia este texto y guárdalo en Notas:</div><textarea readonly style="min-height:160px;font-size:12px">${esc(JSON.stringify(state))}</textarea><button class="btn sec2" data-a="cerrar">Cerrar</button>`));break;
@@ -687,6 +732,7 @@ document.addEventListener('touchstart',e=>{if(dg||$('#ov').classList.contains('s
 document.addEventListener('touchend',e=>{if(!sw||dg)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y;sw=null;
   if(Math.abs(dx)>70&&Math.abs(dy)<45){const n=dx<0?'2':'1';if(n!==state.sel){state.sel=n;filtro='todos';save()}}},{passive:true});
 render();
+bienvenida();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
