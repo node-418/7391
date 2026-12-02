@@ -371,11 +371,15 @@ function diasItem(i){if(!i.dia)return null;if(i.dom){const c=cobro(i.dia);return
 function finPagos(i){const restan=(+i.n||0)-(+i.k||0);const f=i.dia?cobro(i.dia).d:fechaLista(state.sel);const d=new Date(f.getFullYear(),f.getMonth()+Math.max(0,restan-1),1);return MES[d.getMonth()]+' '+d.getFullYear()}
 function diasPara(dia){const t=hoy0();let d=new Date(t.getFullYear(),t.getMonth(),Math.min(dia,finMes(t.getFullYear(),t.getMonth())));if(d<t)d=new Date(t.getFullYear(),t.getMonth()+1,Math.min(dia,finMes(t.getFullYear(),t.getMonth()+1)));return Math.round((d-t)/DAY)}
 // ¿Es el último pago? (meta que se completa, último de "# Pagos", último mes de "Hasta…")
-function ultimo(i){if(i.hecho)return false;
-  if(i.meta){const x=metaInfo(i);return x.falta>0&&(x.n<=1||x.monto>=x.falta)}
-  if(i.dur==='pagos')return (+i.n||0)>0&&(+i.n||0)-(+i.k||0)<=1;
-  if(i.dur==='hasta'&&i.hasta)return iso(fechaLista(listaDe(i))).slice(0,7)>=i.hasta;
-  return false}
+function ultimo(i){if(i.hecho)return false;const k=listaDe(i);
+  if(i.dur==='hasta'&&i.hasta&&!i.meta)return iso(fechaLista(k)).slice(0,7)>=i.hasta; // cada quincena termina por su lado
+  let r=false;
+  if(i.meta){const x=metaInfo(i);r=x.falta>0&&(x.n<=1||x.monto>=x.falta)}
+  else if(i.dur==='pagos')r=(+i.n||0)>0&&(+i.n||0)-(+i.k||0)<=1;
+  if(!r)return false;
+  const tw=gemelo(i,k);if(!tw)return true;
+  if(tw.hecho)return false;                       // el último ya se marcó en la otra quincena
+  return fechaLista(k)<=fechaLista(otraK(k))}
 function notaHTML(s){return esc(s).replace(/\b\d[\d\- ]{6,}\d\b/g,m=>`<span class="cp" data-a="cp" data-v="${m.replace(/[\s-]/g,'')}">${m}</span>`)}
 function cuentas(){const usado=new Map();['1','2'].forEach(k=>state.listas[k].forEach(i=>{if(i.cuenta&&!usado.has(bkey(i.cuenta)))usado.set(bkey(i.cuenta),i.cuenta)}));
   const r=new Map();[...(state.bancos||[]),...usado.values()].forEach(c=>{const k=bkey(c);if(!r.has(k))r.set(k,usado.get(k)||c)});return[...r.values()]}
@@ -635,10 +639,11 @@ document.addEventListener('click',e=>{
     case'guarda':{const n=$('#en').value.trim();if(!n)return toast('Escribe el concepto');
       const dur=document.querySelector('[name=ed]:checked').value,hasta=$('#eh').value,q=document.querySelector('[name=eq]:checked').value;
       const pn=parseInt($('#epn').value)||0,pk=Math.max(0,parseInt($('#epk').value)||0);
-      if(dur==='pagos'&&!pn)return toast('Pon el total de pagos');
-      if(dur==='pagos'&&pk>=pn)return toast('Los pagados deben ser menos que el total');
+      const esM0=$('#emeta').checked; // en una meta la Duración no aplica (está oculta)
+      if(!esM0&&dur==='pagos'&&!pn)return toast('Pon el total de pagos');
+      if(!esM0&&dur==='pagos'&&pk>=pn)return toast('Los pagados deben ser menos que el total');
       if(!$('#emeta').checked&&$('#edom').checked&&!(parseInt($('#ed2').value)>0))return toast('Pon el día de cobro');
-      if(dur==='hasta'&&!hasta)return toast('Elige el último mes');
+      if(!esM0&&dur==='hasta'&&!hasta)return toast('Elige el último mes');
       const esMeta=$('#emeta').checked,mtot=parseFloat($('#mtot').value)||0,mym=$('#mym').value;
       if(esMeta&&(!mtot||!mym))return toast('Pon la cantidad y el mes de la meta');
       let cta=document.querySelector('[name=ec]:checked')?.value||'';
@@ -669,7 +674,7 @@ document.addEventListener('click',e=>{
       state.hist=[snap,...(state.hist||[])].slice(0,36);
       const logro=[];L.forEach(i=>{if(i.meta&&i.hecho){const a=metaInfo(i).monto,tw=gemelo(i,k);i.ahorrado=(+i.ahorrado||0)+a;i.ult=iso(fechaLista(k));if(tw)tw.ahorrado=i.ahorrado;if(i.ahorrado>=i.meta.tot)logro.push(i)}});
       L.forEach(i=>{if(i.dur==='pagos'&&i.hecho){i.k=(+i.k||0)+1;const tw=gemelo(i,k);if(tw)tw.k=i.k}});
-      const ym=new Date().toISOString().slice(0,7),fuera=L.filter(i=>logro.includes(i)||(i.dur==='una'&&i.hecho)||(i.dur==='hasta'&&i.hasta&&ym>i.hasta)||(i.dur==='pagos'&&i.k>=i.n));
+      const ym=iso(fechaLista(k)).slice(0,7),fuera=L.filter(i=>logro.includes(i)||(i.dur==='una'&&i.hecho)||(i.dur==='hasta'&&i.hasta&&ym>=i.hasta)||(i.dur==='pagos'&&i.k>=i.n));
       state.listas[k]=L.filter(i=>!fuera.includes(i));fuera.forEach(i=>{const tw=gemelo(i,k);if(tw)state.listas[otraK(k)]=state.listas[otraK(k)].filter(x=>x!==tw)});
       state.listas[k].forEach(i=>{if(i.tdc&&i.hecho){i.saldo=0;const tw0=gemelo(i,k);if(tw0)tw0.saldo=0;i.gastos=(i.gastos||[]).filter(x=>x.t==='fijo'||(x.t==='msi'&&x.k<x.n)).map(x=>x.t==='msi'?{...x,k:x.k+1}:x);syncTw(i,k)}i.hecho=false});state.dep[k]={};state.ingreso&&(state.ingreso[k]=0);filtro='todos';close();save();toast(fuera.length?`Listo · se quitaron ${fuera.length} temporales`:'Listo, a empezar');break}
     case'descarga':{const blob=new Blob([JSON.stringify(state)],{type:'application/json'}),d=new Date(),f=new File([blob],`7391-respaldo-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`,{type:'application/json'});
