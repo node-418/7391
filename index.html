@@ -439,7 +439,7 @@ $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
 document.addEventListener('change',e=>{
   if(e.target.name==='ec')$('#ecw').style.display=e.target.value==='__nueva'?'block':'none';
   if(e.target.name==='ed'){$('#hw').style.display=e.target.value==='hasta'?'block':'none';$('#pw').style.display=e.target.value==='pagos'?'block':'none';pHint()}
-  if(e.target.id==='emeta'){const on=e.target.checked;$('#mw').style.display=on?'block':'none';$('#emw').style.display=on?'none':'flex';
+  if(e.target.id==='emeta'){const on=e.target.checked;$('#mw').style.display=on?'block':'none';$('#emw').style.display=on?'none':'flex';ponQ();
     if(on&&!$('#mtot').value&&$('#em').value)$('#mtot').value=$('#em').value;if(!on&&!$('#em').value&&$('#mtot').value)$('#em').value=$('#mtot').value;mHint()}
   if(e.target.name==='mq'||e.target.name==='eq'||e.target.id==='mym')mHint();
   if(e.target.id==='edom'){$('#edl').textContent=e.target.checked?'Día de cobro':'Día límite';$('#edomh').style.display=e.target.checked?'block':'none'}
@@ -451,7 +451,7 @@ function shEdit(id){const i=id&&lista().find(x=>x.id===id),k=state.sel;
   <div class="grp">
     <label class="fr"><input id="en" value="${esc(i?i.nombre:'')}" placeholder="Concepto"></label>
     <label class="fr" id="emw" style="display:${i&&i.meta?'none':'flex'}"><span>Monto</span><input id="em" class="r" type="number" inputmode="decimal" value="${i&&+i.monto?i.monto:''}" placeholder="Opcional"></label>
-    <label class="fr"><span id="edl">${i&&i.dom?'Día de cobro':'Día límite'}</span><input id="ed2" class="r" type="number" inputmode="numeric" min="1" max="31" value="${i&&i.dia?i.dia:''}" placeholder="Ninguno"></label>
+    <label class="fr" id="edw" style="display:${i&&i.meta?'none':'flex'}"><span id="edl">${i&&i.dom?'Día de cobro':'Día límite'}</span><input id="ed2" class="r" type="number" inputmode="numeric" min="1" max="31" value="${i&&i.dia?i.dia:''}" placeholder="Ninguno"></label>
   </div>
   <div class="gh">Tipo</div>
   <div class="grp">
@@ -468,6 +468,7 @@ function shEdit(id){const i=id&&lista().find(x=>x.id===id),k=state.sel;
   </div>
   <div class="gh">Fecha límite en la</div>
   <div class="opts">${[['1','1a quincena'],['2','2a quincena']].map(([v,t])=>`<label><input type="radio" name="mq" value="${v}" ${((i&&i.meta&&i.meta.q)||state.sel)===v?'checked':''}><span>${t}</span></label>`).join('')}</div>
+  <div id="qslot"></div>
   <div class="gf" id="mh"></div>
   </div>
   <div class="gf" id="edomh" style="display:${i&&i.dom?'block':'none'}">El banco lo cobra solo. Si el día cae en fin de semana o festivo bancario, se muestra el siguiente día hábil.</div>
@@ -477,8 +478,8 @@ function shEdit(id){const i=id&&lista().find(x=>x.id===id),k=state.sel;
     return L2.length?`<div class="bgrid" id="ecg">${L2.map(b=>`<button type="button" data-a="ecPick" data-n="${esc(b.n)}">${blogo(b.n)}${esc(b.n)}</button>`).join('')}</div>`:''})()}
     <div class="grp"><label class="fr"><input id="ecn" placeholder="Otro banco (escribe el nombre)"></label></div></div>
   <div class="gf">Con otro banco, se suma a su “Depositar a…” para pasarle el dinero primero.</div>
-  <div class="gh">Quincena</div>
-  <div class="opts">${[['1','1a'],['2','2a'],['ambas','Ambas']].map(([v,t])=>`<label><input type="radio" name="eq" value="${v}" ${qv===v?'checked':''}><span>${t}</span></label>`).join('')}</div>
+  <div id="qhome"></div><div id="qw"><div class="gh" id="qh">Quincena</div>
+  <div class="opts">${[['1','1a'],['2','2a'],['ambas','Ambas']].map(([v,t])=>`<label><input type="radio" name="eq" value="${v}" ${qv===v?'checked':''}><span>${t}</span></label>`).join('')}</div></div>
   <div class="gh">Duración</div>
   <div class="opts">${[['perm','Siempre'],['una','Una vez'],['pagos','# Pagos'],['hasta','Hasta…']].map(([v,t])=>`<label><input type="radio" name="ed" value="${v}" ${((i&&i.dur)||'perm')===v?'checked':''}><span>${t}</span></label>`).join('')}</div>
   <div id="pw" style="display:${i&&i.dur==='pagos'?'block':'none'};margin-top:10px"><div class="grp"><label class="fr"><span>Total de pagos</span><input id="epn" class="r" type="number" inputmode="numeric" value="${i&&i.n?i.n:''}" placeholder="48"></label><label class="fr"><span>Llevas pagados</span><input id="epk" class="r" type="number" inputmode="numeric" value="${i&&i.k!=null&&i.dur==='pagos'?i.k:''}" placeholder="0"></label></div><div class="gf" id="eph"></div></div>
@@ -488,7 +489,9 @@ function shEdit(id){const i=id&&lista().find(x=>x.id===id),k=state.sel;
   <div class="grp"><label class="fr"><textarea id="eo" placeholder="No. de cuenta, referencia, recordatorios…">${esc(i?i.nota:'')}</textarea></label></div>
   <div class="gh">Ícono</div>
   <div class="grp pad"><div class="emo">${['',...EMOS].map(e=>`<label><input type="radio" name="ei" value="${e}" ${(i&&i.ic?i.ic:'')===e?'checked':''}><span>${e||'<small style="font-size:10px;color:var(--label2)">Auto</small>'}</span></label>`).join('')}</div></div>
-  ${i?`<button class="btn del" data-a="borrar" data-id="${id}" style="margin-top:28px">Eliminar pago</button>`:''}`);mHint()}
+  ${i?`<button class="btn del" data-a="borrar" data-id="${id}" style="margin-top:28px">Eliminar pago</button>`:''}`);ponQ();mHint()}
+// En una meta, "¿en qué quincenas ahorrar?" va dentro de la sección de la meta; si no, en su lugar de siempre
+function ponQ(){const on=$('#emeta').checked,q=$('#qw');$(on?'#qslot':'#qhome').after(q);$('#qh').textContent=on?'Ahorrar en':'Quincena';$('#edw').style.display=on?'none':'flex'}
 function shTdc(id){const i=lista().find(x=>x.id===id);if(!i)return;const G=i.gastos||[];
   sheet(`${shh(esc(i.nombre))}
   <div class="tot"><span>${i.saldo?'A pagar · estado de cuenta':'Registrado'}</span><b class="rnd">${fmt(i.saldo?i.saldo:gsum(i))}</b></div>
@@ -528,7 +531,7 @@ function pHint(){const e=$('#eph');if(!e)return;const n=+$('#epn').value||0,k=+$
 document.addEventListener('input',e=>{if(e.target.id==='epn'||e.target.id==='epk'||e.target.id==='ed2')pHint()});
 function mHint(){const e=$('#mh');if(!e)return;const tot=parseFloat($('#mtot').value)||0,ym=$('#mym').value,q=document.querySelector('[name=mq]:checked')?.value||'2',ah=parseFloat($('#mah').value)||0;
   const eq=document.querySelector('[name=eq]:checked')?.value||state.sel;
-  if(!tot||!ym){e.textContent='Pon cuánto quieres juntar y para qué mes. La app divide lo que falta entre las quincenas que quedan.';return}
+  if(!tot||!ym){e.textContent='Pon cuánto quieres juntar y para qué mes. La app divide lo que falta entre las quincenas que quedan (las que elijas en «Ahorrar en»).';return}
   const mt={tot,ym,q},ks=eq==='ambas'?['1','2']:[eq],n=ks.reduce((a,k)=>a+aportes(k,mt,null),0),falta=Math.max(0,tot-ah);
   if(!n){e.textContent='Esa fecha ya pasó o no hay quincenas antes de ella.';return}
   e.textContent=`Guardas ${fmt(Math.ceil(falta/n))} ${eq==='ambas'?'cada quincena':'cada '+(eq==='1'?'1a':'2a')+' quincena'} · ${n} aportaci${n===1?'ón':'ones'} hasta ${fCorta(metaFecha(mt))} ${ym.slice(0,4)}.`}
@@ -628,7 +631,7 @@ document.addEventListener('click',e=>{
       if(cta==='__nueva'){const pk=document.querySelector('#ecg .on');cta=(pk?pk.dataset.n:$('#ecn').value).trim();if(!cta)return toast('Elige o escribe un banco')}
       if(cta){state.bancos=state.bancos||[];if(!state.bancos.includes(cta))state.bancos.push(cta)}
       const i0=id&&L.find(x=>x.id===id);
-      const dia=Math.min(31,Math.max(0,parseInt($('#ed2').value)||0))||'';
+      const dia=esMeta?'':Math.min(31,Math.max(0,parseInt($('#ed2').value)||0))||'';
       const d={nombre:n,monto:+$('#em').value||0,nota:$('#eo').value.trim(),cuenta:cta,dur,hasta:dur==='hasta'?hasta:'',n:dur==='pagos'?pn:0,k:dur==='pagos'?pk:0,dom:$('#edom').checked,dia,tdc:$('#etdc').checked,ic:document.querySelector('[name=ei]:checked')?.value||''};
       if(d.tdc)d.gastos=(i0&&i0.gastos)||[];
       d.meta=esMeta?{tot:mtot,ym:mym,q:document.querySelector('[name=mq]:checked').value}:null;d.ahorrado=esMeta?(parseFloat($('#mah').value)||0):0;if(esMeta){d.dur='perm';d.tdc=false}
