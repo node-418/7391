@@ -1,5 +1,5 @@
 // Sube este número cada vez que cambies la app para forzar la actualización
-const VERSION = 'app7391-v16';
+const VERSION = 'app7391-v17';
 const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/bancos/afirme.png', './icons/bancos/azteca.png', './icons/bancos/banamex.png', './icons/bancos/bancoppel.svg', './icons/bancos/banregio.png', './icons/bancos/bbva.png', './icons/bancos/hsbc.svg', './icons/bancos/inbursa.png', './icons/bancos/klar.png', './icons/bancos/mercadopago.svg', './icons/bancos/nu.svg', './icons/bancos/rappicard.png', './icons/bancos/santander.svg', './icons/bancos/scotiabank.png', './icons/bancos/spin.png', './icons/bancos/stori.png'];
 
 self.addEventListener('install', e => {
