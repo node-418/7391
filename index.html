@@ -580,7 +580,7 @@ function shEdit(id){const i=id&&lista().find(x=>x.id===id),k=state.sel;
   <div class="gf">Con otro banco, se suma a su “Depositar a…” para pasarle el dinero primero.</div>
   <div id="qhome"></div><div id="qw"><div class="gh" id="qh">Quincena</div>
   <div class="opts">${[['1','1a'],['2','2a'],['ambas','Ambas']].map(([v,t])=>`<label><input type="radio" name="eq" value="${v}" ${qv===v?'checked':''}><span>${t}</span></label>`).join('')}</div></div>
-  <div id="pfw" style="display:${!i||i.sig||(gemelo(i,k)&&gemelo(i,k).sig)||(i.meta&&!+i.ahorrado&&!i.ult)?'block':'none'}"><div class="gh">Primer pago</div><div class="opts" id="pfo"></div><div class="gf">Si eliges la siguiente, se ve en gris abajo y no cuenta hasta entonces.</div></div>
+  <div id="pfw" style="display:${!i||i.sig||(gemelo(i,k)&&gemelo(i,k).sig)||(i.meta&&!+i.ahorrado&&!i.ult)?'block':'none'}"><div class="gh">Primer pago${i?'':' <span style="color:var(--orange)">· elige uno</span>'}</div><div class="opts" id="pfo"></div><div class="gf">Si eliges la siguiente, se ve en gris abajo y no cuenta hasta entonces.</div></div>
   <div id="durw" style="display:${tipo==='meta'?'none':'block'}"><div class="gh">Duración</div>
   <div class="opts">${[['perm','Siempre'],['una','Una vez'],['pagos','# Pagos'],['hasta','Hasta…']].map(([v,t])=>`<label><input type="radio" name="ed" value="${v}" ${((i&&i.dur)||'perm')===v?'checked':''}><span>${t}</span></label>`).join('')}</div>
   <div id="pw" style="display:${i&&i.dur==='pagos'?'block':'none'};margin-top:10px"><div class="grp"><label class="fr"><span>Total de pagos</span><input id="epn" class="r" type="number" inputmode="numeric" value="${i&&i.n?i.n:''}" placeholder="48"></label><label class="fr"><span>Llevas pagados</span><input id="epk" class="r" type="number" inputmode="numeric" value="${i&&i.k!=null&&i.dur==='pagos'?i.k:''}" placeholder="0"></label></div><div class="gf" id="eph"></div></div>
@@ -590,11 +590,11 @@ function shEdit(id){const i=id&&lista().find(x=>x.id===id),k=state.sel;
   <div class="grp"><label class="fr"><textarea id="eo" placeholder="No. de cuenta, referencia, recordatorios…">${esc(i?i.nota:'')}</textarea></label></div>
   <div class="gh">Ícono</div>
   <div class="grp pad"><div class="emo">${['',...EMOS].map(e=>`<label><input type="radio" name="ei" value="${e}" ${(i&&i.ic?i.ic:'')===e?'checked':''}><span>${e||'<small style="font-size:10px;color:var(--label2)">Auto</small>'}</span></label>`).join('')}</div></div>
-  ${i?`<button class="btn del" data-a="borrar" data-id="${id}" style="margin-top:28px">Eliminar pago</button>`:''}`);ponQ();ponPF(i&&(i.sig||(gemelo(i,k)&&gemelo(i,k).sig)));mHint()}
+  ${i?`<button class="btn del" data-a="borrar" data-id="${id}" style="margin-top:28px">Eliminar pago</button>`:''}`);ponQ();ponPF(i?!!(i.sig||(gemelo(i,k)&&gemelo(i,k).sig)):undefined);mHint()}
 // En una meta, "¿en qué quincenas ahorrar?" va dentro de la sección de la meta; si no, en su lugar de siempre
 // pinta las dos fechas de "Primer pago" según la quincena elegida (conserva la elección: esta/siguiente)
 function ponPF(sig){const o=$('#pfo');if(!o)return;const q=document.querySelector('[name=eq]:checked')?.value||state.sel;
-  const cur=document.querySelector('[name=pf]:checked');const v=cur?cur.value:(sig?'sig':'esta');const [a,b]=primerOps(q);
+  const cur=document.querySelector('[name=pf]:checked');const v=cur?cur.value:sig===true?'sig':sig===false?'esta':'';/* pago nuevo: ninguna marcada, hay que elegir */const [a,b]=primerOps(q);
   o.innerHTML=[['esta',a],['sig',b]].map(([x,d])=>`<label><input type="radio" name="pf" value="${x}" ${v===x?'checked':''}><span>${fCorta(d)}</span></label>`).join('')}
 function ponQ(){const on=$('#emeta').checked,q=$('#qw');$(on?'#qslot':'#qhome').after(q);$('#qh').textContent=on?'Ahorrar en':'Quincena';$('#edw').style.display=on?'none':'flex';$('#edomw').style.display=on?'none':'flex';$('#durw').style.display=on?'none':'block'}
 function shTdc(id){const i=lista().find(x=>x.id===id);if(!i)return;const G=i.gastos||[];
@@ -732,6 +732,7 @@ document.addEventListener('click',e=>{
       if(!esM0&&dur==='hasta'&&!hasta)return toast('Elige el último mes');
       const esMeta=$('#emeta').checked,mtot=parseFloat($('#mtot').value)||0,mym=$('#mym').value;
       if(esMeta&&(!mtot||!mym))return toast('Pon la cantidad y el mes de la meta');
+      if($('#pfw').style.display!=='none'&&!document.querySelector('[name=pf]:checked'))return toast('Elige el primer pago: esta quincena o la siguiente');
       let cta=document.querySelector('[name=ec]:checked')?.value||'';
       if(cta==='__nueva'){const pk=document.querySelector('#ecg .on');cta=(pk?pk.dataset.n:$('#ecn').value).trim();if(!cta)return toast('Elige o escribe un banco')}
       if(cta){state.bancos=state.bancos||[];if(!state.bancos.includes(cta))state.bancos.push(cta)}
