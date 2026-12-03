@@ -52,6 +52,7 @@ body.scrolled .nav .nt2{opacity:1;transform:none}
 
 /* ===== Large title ===== */
 .lt{margin:4px 4px 14px}
+.sigl .row{opacity:.5}.sigl .chk{visibility:hidden}
 .resp{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:12px;border:1px solid color-mix(in srgb,var(--orange) 45%,transparent)}
 .resp .li{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:16px;flex:none}
 .resp .rbtn{background:var(--orange);color:#000;font-weight:700;font-size:14px;padding:7px 14px;border-radius:100px;flex:none}
@@ -294,6 +295,12 @@ function payday(k,y,m){const f=finMes(new Date(y,m,1).getFullYear(),new Date(y,m
 // la quincena vigente es la que se pagó más recientemente (hoy cuenta)
 function ultimoPago(k){const t=hoy0();let p=payday(k,t.getFullYear(),t.getMonth());if(p>t)p=payday(k,t.getFullYear(),t.getMonth()-1);return p}
 function inicial(){return ultimoPago('1')>ultimoPago('2')?'1':'2'}
+// hasta cuándo cubre la quincena k (el día antes de que caiga la otra)
+function finPeriodo(k){const f=fechaLista(k),o=otraK(k);let e=payday(o,f.getFullYear(),f.getMonth());if(e<=f)e=payday(o,f.getFullYear(),f.getMonth()+1);return new Date(e.getFullYear(),e.getMonth(),e.getDate()-1)}
+function periodo(k){const a=fechaLista(k),b=finPeriodo(k);return a.getMonth()===b.getMonth()?`${a.getDate()}–${b.getDate()} ${MES[b.getMonth()]}`:`${fCorta(a)}–${fCorta(b)}`}
+const sigFecha=k=>{const f=fechaLista(k);return payday(k,f.getFullYear(),f.getMonth()+1)};
+// "Primer pago": opciones [esta, siguiente] según la quincena elegida; en Ambas, la vigente y la otra
+function primerOps(q){if(q==='ambas'){const a=fechaLista('1'),b=fechaLista('2');return a<b?[a,b]:[b,a]}return[fechaLista(q),sigFecha(q)]}
 function fechaLista(k){ // fecha de la quincena vigente (si es la activa) o la próxima
   const t=hoy0(),y=t.getFullYear(),m=t.getMonth();
   let p=payday(k,y,m);
@@ -335,6 +342,7 @@ function sano(s){if(!s||typeof s!=='object'||!s.listas||!Array.isArray(s.listas[
     i.n=Math.max(0,Math.round(num(i.n)));i.k=Math.max(0,Math.round(num(i.k)));
     i.dia=i.dia?Math.min(31,Math.max(1,Math.round(num(i.dia)))):'';
     i.hasta=/^\d{4}-\d{2}$/.test(i.hasta)?i.hasta:'';
+    if(i.sig)i.sig=true;else delete i.sig;
     if(i.saldo!=null)i.saldo=num(i.saldo);if(i.ahorrado!=null)i.ahorrado=num(i.ahorrado);
     if(i.ult!=null&&!/^\d{4}-\d{2}-\d{2}$/.test(i.ult))delete i.ult;
     if(i.meta){const m=i.meta;i.meta=(m&&typeof m==='object'&&/^\d{4}-\d{2}$/.test(m.ym))?{tot:num(m.tot),ym:m.ym,q:m.q==='1'?'1':'2'}:null}
@@ -356,19 +364,19 @@ let filtro='todos';
 
 /* ---- guardado ---- */
 let ref=null,writing=false,pending=false,tmr,syncTxt='📱 Guardado en este iPhone';
-function cierraQ(k){const L=state.listas[k],deps=depositos(k),dk=Object.keys(deps);
+function cierraQ(k){const L0=state.listas[k],L=L0.filter(i=>!i.sig),deps=depositos(k),dk=Object.keys(deps);
       const snap={k,fecha:fCorta(fechaLista(k))+' '+fechaLista(k).getFullYear(),ok:L.filter(i=>i.hecho).length+dk.filter(c=>state.dep[k][c]).length,tot:L.length+dk.length,
         pag:L.filter(i=>i.hecho).reduce((a,i)=>a+mto(i),0),items:L.map(i=>({n:i.nombre,m:mto(i),h:!!i.hecho,g:i.tdc?(i.gastos||[]).map(x=>({c:x.c,m:x.m})):undefined}))};
       state.hist=[snap,...(state.hist||[])].slice(0,36);
       const logro=[];L.forEach(i=>{if(i.meta&&i.hecho){const a=metaInfo(i).monto,tw=gemelo(i,k);i.ahorrado=(+i.ahorrado||0)+a;i.ult=iso(fechaLista(k));if(tw)tw.ahorrado=i.ahorrado;if(i.ahorrado>=i.meta.tot)logro.push(i)}});
       L.forEach(i=>{if(i.dur==='pagos'&&i.hecho){i.k=(+i.k||0)+1;const tw=gemelo(i,k);if(tw)tw.k=i.k}});
       const ym=iso(fechaLista(k)).slice(0,7),fuera=L.filter(i=>logro.includes(i)||(i.dur==='una'&&i.hecho)||(i.dur==='hasta'&&i.hasta&&ym>=i.hasta)||(i.dur==='pagos'&&i.k>=i.n));
-      state.listas[k]=L.filter(i=>!fuera.includes(i));const L2=state.listas[k];fuera.forEach(i=>{const tw=gemelo(i,k);if(tw)state.listas[otraK(k)]=state.listas[otraK(k)].filter(x=>x!==tw)});
+      state.listas[k]=L0.filter(i=>!fuera.includes(i));const L2=state.listas[k];fuera.forEach(i=>{const tw=gemelo(i,k);if(tw)state.listas[otraK(k)]=state.listas[otraK(k)].filter(x=>x!==tw)});
       const mesQ=iso(fechaLista(k)).slice(0,7);
       L2.forEach(i=>{if(i.tdc&&i.hecho){i.saldo=0;const tw0=gemelo(i,k);if(tw0)tw0.saldo=0;
         const av=!tw0||i.msiMes!==mesQ; // en Ambas, los MSI avanzan solo una vez por mes
         i.gastos=(i.gastos||[]).filter(x=>x.t==='fijo'||(x.t==='msi'&&(!av||x.k<x.n))).map(x=>x.t==='msi'&&av?{...x,k:x.k+1}:x);
-        if(av){i.msiMes=mesQ;if(tw0)tw0.msiMes=mesQ}syncTw(i,k)}i.hecho=false});state.dep[k]={};state.ingreso&&(state.ingreso[k]=0);return snap}
+        if(av){i.msiMes=mesQ;if(tw0)tw0.msiMes=mesQ}syncTw(i,k)}i.hecho=false;delete i.sig});state.dep[k]={};state.ingreso&&(state.ingreso[k]=0);return snap}
 // Cierre automático: cuando una quincena queda atrás (su fecha en la app pasa a la siguiente), se cierra sola:
 // va al historial, se quitan palomitas y lo terminado, avanzan contadores, MSI y metas (antes era el botón "Empezar nueva quincena").
 function autoCierre(){const hoy=k=>iso(fechaLista(k)),c=state.ciclo||{};let msg=[];
@@ -404,11 +412,12 @@ function metaFecha(mt){const y=+mt.ym.slice(0,4),m=+mt.ym.slice(5,7)-1;return pa
 function aportes(k,mt,ult){const t=metaFecha(mt);let f=fechaLista(k),c=0,y=f.getFullYear(),m=f.getMonth();
   for(let s=0;s<240;s++){const d=payday(k,y,m+s);if(d>t)break;if(d<f)continue;if(ult&&iso(d)<=ult)continue;c++}return c}
 function metaInfo(i){const k=listaDe(i),tw=gemelo(i,k),mt=i.meta,falta=Math.max(0,(+mt.tot||0)-(+i.ahorrado||0));
-  const n=aportes(k,mt,i.ult)+(tw?aportes(otraK(k),mt,tw.ult):0);
+  const sl=(x,q)=>x.sig?iso(fechaLista(q)):x.ult; // si empieza la siguiente, no cuenta la quincena actual
+  const n=aportes(k,mt,sl(i,k))+(tw?aportes(otraK(k),mt,sl(tw,otraK(k))):0);
   return{n,falta,monto:n?Math.ceil(falta/n):falta,pct:mt.tot?Math.min(100,Math.round((+i.ahorrado||0)/mt.tot*100)):0}}
 const mto=i=>i.meta?metaInfo(i).monto:i.tdc?(+i.saldo||gsum(i)||(+i.monto||0)):(+i.monto||0);
 function syncTw(i,k){const tw=gemelo(i,k);if(tw)tw.gastos=JSON.parse(JSON.stringify(i.gastos||[]))}
-function depositos(k){const m={};state.listas[k].forEach(i=>{if(i.cuenta&&mto(i))(m[i.cuenta]=m[i.cuenta]||[]).push(i)});return m}
+function depositos(k){const m={};state.listas[k].forEach(i=>{if(!i.sig&&i.cuenta&&mto(i))(m[i.cuenta]=m[i.cuenta]||[]).push(i)});return m}
 /* días inhábiles bancarios (CNBV): sáb, dom, 1 ene, 1er lun feb, 3er lun mar, jueves y viernes santo, 1 may, 16 sep, 2 nov, 3er lun nov, 12 dic, 25 dic */
 function pascua(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h2=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h2-k)%7,m=Math.floor((a+11*h2+22*l)/451),mo=Math.floor((h2+l-7*m+114)/31),da=((h2+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
 function nLunes(y,m,n){const d=new Date(y,m,1).getDay();return 1+((8-d)%7)+7*(n-1)}
@@ -422,10 +431,11 @@ const DSEM=['dom','lun','mar','mié','jue','vie','sáb'];
 const fDia=d=>DSEM[d.getDay()]+' '+d.getDate()+' '+MES[d.getMonth()];
 function diasItem(i){if(!i.dia)return null;if(i.dom){const c=cobro(i.dia);return Math.round((c.d-hoy0())/DAY)}return diasPara(i.dia)}
 // fecha del último de "# Pagos": recorre las quincenas donde está el pago (una o ambas) hasta agotar los que faltan
-function finPagos(i,ambas){let restan=Math.max(1,(+i.n||0)-(+i.k||0));
-  if(i.dia&&!ambas&&!(i.g)){const f=cobro(i.dia).d,d=new Date(f.getFullYear(),f.getMonth()+restan-1,1);return MES[d.getMonth()]+' '+d.getFullYear()}
+function finPagos(i,ambas,sigQ){let restan=Math.max(1,(+i.n||0)-(+i.k||0));const k0=listaDe(i);
+  sigQ=sigQ||(i.g?['1','2'].filter(q=>{const x=q===k0?i:gemelo(i,k0);return x&&x.sig}):i.sig?[k0]:[]);
+  if(i.dia&&!ambas&&!(i.g)){const f=cobro(i.dia).d,d=new Date(f.getFullYear(),f.getMonth()+restan-1+(sigQ.length?1:0),1);return MES[d.getMonth()]+' '+d.getFullYear()}
   const k=listaDe(i),ks=(ambas||i.g)?['1','2']:[k];
-  let fechas=[];ks.forEach(q=>{const f0=fechaLista(q);for(let m=0;m<restan;m++)fechas.push(payday(q,f0.getFullYear(),f0.getMonth()+m))});
+  let fechas=[];ks.forEach(q=>{const f0=fechaLista(q);for(let m=sigQ.includes(q)?1:0;m<restan+1;m++)fechas.push(payday(q,f0.getFullYear(),f0.getMonth()+m))});
   fechas=fechas.filter(d=>d>=new Date(Math.min(...ks.map(q=>fechaLista(q))))).sort((a,b)=>a-b);
   const d=fechas[restan-1]||fechas[fechas.length-1];return MES[d.getMonth()]+' '+d.getFullYear()}
 function diasPara(dia){const t=hoy0();let d=new Date(t.getFullYear(),t.getMonth(),Math.min(dia,finMes(t.getFullYear(),t.getMonth())));if(d<t)d=new Date(t.getFullYear(),t.getMonth()+1,Math.min(dia,finMes(t.getFullYear(),t.getMonth()+1)));return Math.round((d-t)/DAY)}
@@ -462,7 +472,7 @@ function avisoRespaldo(){if(!state.listas['1'].length&&!state.listas['2'].length
   return `<div class="card resp" data-a="descarga"><span class="li" style="background:var(--orange)">💾</span><div style="flex:1;min-width:0"><div style="font-weight:600">${r?`Último respaldo hace ${dias} días`:'Aún no tienes respaldo'}</div><div style="font-size:13px;color:var(--label2)">Tus datos solo están en este iPhone. Guárdalo en Archivos o iCloud.</div></div><span class="rbtn">Guardar</span></div>`}
 function render(){
   migrar();const from=lastSel===null?state.sel:lastSel;
-  const k=state.sel,L=lista(),deps=depositos(k),dk=Object.keys(deps);
+  const k=state.sel,L=lista().filter(i=>!i.sig),SIG=lista().filter(i=>i.sig),deps=depositos(k),dk=Object.keys(deps);
   state.dep[k]=state.dep[k]||{};state.ingreso=state.ingreso||{};
   const dHecho=c=>!!state.dep[k][c];
   const tot=L.length+dk.length,ok=L.filter(i=>i.hecho).length+dk.filter(dHecho).length,pct=tot?Math.round(ok/tot*100):0;
@@ -474,7 +484,7 @@ function render(){
   const urg=L.filter(esUrg).length,pend=L.filter(i=>!i.hecho).length+dk.filter(c=>!dHecho(c)).length,hechos=tot-pend;
   $('#navt').textContent=(k==='1'?'1a':'2a')+' quincena';
   let h=`<div class="lt"><h1>Mis pagos</h1><div class="sync" id="sync">${esc(syncTxt)}</div></div>
-  <div class="seg"><span class="ind" id="ind" style="transform:translateX(${from==='2'?'100%':'0'})"></span><button data-a="sel" data-k="1">1a<small>${fCorta(f1)}</small></button><button data-a="sel" data-k="2">2a<small>${fCorta(f2)}</small></button></div>
+  <div class="seg"><span class="ind" id="ind" style="transform:translateX(${from==='2'?'100%':'0'})"></span><button data-a="sel" data-k="1">1a<small>${periodo('1')}</small></button><button data-a="sel" data-k="2">2a<small>${periodo('2')}</small></button></div>
   <div class="pane ${from!==k?(k==='2'?'inR':'inL'):''}">
   <div class="card"><div class="sum"><div class="ring"><svg width="84" height="84"><circle cx="42" cy="42" r="${R}" fill="none" stroke="color-mix(in srgb,var(--tintfill) 22%,transparent)" stroke-width="10"/><circle cx="42" cy="42" r="${R}" fill="none" stroke="var(--tintfill)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" style="transition:stroke-dashoffset .6s cubic-bezier(.3,1,.4,1)"/></svg><b class="rnd"><span>${pct}%<small>${ok} de ${tot}</small></span></b></div>
     <div style="min-width:0"><div class="sk">${falta>0?'Falta pagar':tot&&ok===tot?'Completado':'Pagos'}</div><div class="sv rnd">${falta>0?fmt(falta):(tot&&ok===tot?'Todo listo':fmt(total))}</div><div class="ss">Pagado ${fmt(pag)} de ${fmt(total)}</div></div></div>
@@ -490,8 +500,9 @@ function render(){
   if(!state.listas['1'].length&&!state.listas['2'].length){h+=`<div class="card" style="padding:22px 18px;text-align:center"><div style="font-size:40px">📥</div><div style="font-size:20px;font-weight:700;margin:6px 0 4px">Importa tus datos</div><div style="color:var(--label2);font-size:15px;margin-bottom:14px">Elige tu archivo de respaldo (.json) o pega el texto que copiaste.</div><button class="btn gold" data-a="impFile">Elegir archivo</button><button class="btn sec2" data-a="impPaste">Pegar del portapapeles</button></div>`;$('#app').innerHTML=h+'</div>';lastSel=k;return}
   const TT={todos:'Pagos',pend:'Pendientes',hechos:'Hechos',urg:'Por vencer'};
   h+=`<div class="sec"><h3 style="color:${filtro==='todos'?'var(--label)':TI[filtro][0]}">${TT[filtro]}</h3><span class="sa">${fmt(V.reduce((a,i)=>a+mto(i),0))}</span></div><div class="card lst">${depHTML}`;
-  h+=V.length?V.map(i=>{
-    const m=[],ult=ultimo(i);
+  const fila=(i,sg)=>{
+    const m=[],ult=sg?null:ultimo(i);
+    if(sg)m.push(`<span class="d">Primer pago ${fCorta(sigFecha(k))}</span>`);
     if(ult)m.push('<span class="d m-u">⏳ Último pago</span>');
     if(i.tdc)m.push(`<span class="tag tc" data-a="nuevoG" data-pre="${state.sel}|${i.id}">＋ Gasto</span>`);
     if(i.dia&&i.dom){const c=cobro(i.dia),n=Math.round((c.d-hoy0())/DAY),mv=c.d.getTime()!==c.orig.getTime();
@@ -503,9 +514,11 @@ function render(){
     if(i.dur==='una')m.push('<span class="d">Una vez</span>');
     if(i.dur==='hasta')m.push(`<span class="d">Hasta ${mesTxt(i.hasta)}</span>`);
     if(i.g&&i.dur!=='una')m.push('<span class="d">Ambas</span>');
-    return `<div class="swr" data-id="${i.id}"><button class="sdel" data-a="borrarYa" data-id="${i.id}"><span>${TRASH}</span>Eliminar</button><div class="row ${i.hecho?'done':''} ${ult?'ult':''}" data-a="edit" data-id="${i.id}"><div class="ckz" data-a="tog" data-id="${i.id}"><div class="chk">${CHKD}</div><div class="ic">${esc(icono(i))}</div></div><div class="inf"><div class="nm">${esc(i.nombre)}</div>${m.length?`<div class="meta">${m.join('')}</div>`:''}${i.meta?`<div class="mbar"><i style="width:${metaInfo(i).pct}%"></i></div>`:''}${i.nota?`<div class="nt">${notaHTML(i.nota)}</div>`:''}</div>${mto(i)?`<div class="amt">${fmt(mto(i))}${i.tdc?`<small class="amtc ${i.saldo?'ok':''}">${i.saldo?'Estado de cuenta':'Registrado'}</small>`:i.meta?'<small class="amtc">a guardar</small>':''}</div>`:(i.tdc?`<div class="amt"><small class="amtc">Sin saldo</small></div>`:'')}${filtro==='todos'?`<span class="hd" data-h="${i.id}" aria-label="Mover">${GRIP}</span>`:''}${i.tdc&&(i.gastos||[]).length?`<div class="gl" data-a="tdc" data-id="${i.id}">${i.gastos.slice(0,4).map(x=>`<div><span>${esc(x.c||'Gasto')}${x.t==='msi'?`<em class="msi">${x.k}/${x.n}</em>`:x.t==='fijo'?'<em class="fijo">Fijo</em>':''}</span><b>${fmt(x.m)}</b></div>`).join('')}${i.gastos.length>4?`<div class="more2">${i.gastos.length-4} más…</div>`:''}</div>`:''}</div></div>`}).join('')
+    return `<div class="swr" data-id="${i.id}"><button class="sdel" data-a="borrarYa" data-id="${i.id}"><span>${TRASH}</span>Eliminar</button><div class="row ${i.hecho?'done':''} ${ult?'ult':''} ${sg?'sigr':''}" data-a="edit" data-id="${i.id}"><div class="ckz" ${sg?'':`data-a="tog" data-id="${i.id}"`}><div class="chk">${CHKD}</div><div class="ic">${esc(icono(i))}</div></div><div class="inf"><div class="nm">${esc(i.nombre)}</div>${m.length?`<div class="meta">${m.join('')}</div>`:''}${i.meta?`<div class="mbar"><i style="width:${metaInfo(i).pct}%"></i></div>`:''}${i.nota?`<div class="nt">${notaHTML(i.nota)}</div>`:''}</div>${mto(i)?`<div class="amt">${fmt(mto(i))}${i.tdc?`<small class="amtc ${i.saldo?'ok':''}">${i.saldo?'Estado de cuenta':'Registrado'}</small>`:i.meta?'<small class="amtc">a guardar</small>':''}</div>`:(i.tdc?`<div class="amt"><small class="amtc">Sin saldo</small></div>`:'')}${filtro==='todos'&&!sg?`<span class="hd" data-h="${i.id}" aria-label="Mover">${GRIP}</span>`:''}${i.tdc&&(i.gastos||[]).length?`<div class="gl" data-a="tdc" data-id="${i.id}">${i.gastos.slice(0,4).map(x=>`<div><span>${esc(x.c||'Gasto')}${x.t==='msi'?`<em class="msi">${x.k}/${x.n}</em>`:x.t==='fijo'?'<em class="fijo">Fijo</em>':''}</span><b>${fmt(x.m)}</b></div>`).join('')}${i.gastos.length>4?`<div class="more2">${i.gastos.length-4} más…</div>`:''}</div>`:''}</div></div>`};
+  h+=V.length?V.map(i=>fila(i)).join('')
     :dV.length?'':`<div class="empty">${filtro==='todos'?'Sin pagos. Toca “Nuevo pago”.':filtro==='pend'?'Nada pendiente 🎉':filtro==='urg'?'Nada por vencer en 3 días':'Aún no marcas nada'}</div>`;
   h+=`</div>`;
+  if(SIG.length&&filtro==='todos')h+=`<div class="sec"><h3 style="color:var(--label2)">Siguiente quincena</h3><span class="sa">${fmt(SIG.reduce((a,i)=>a+mto(i),0))}</span></div><div class="gf" style="margin:-4px 4px 8px">No cuenta en esta quincena. Pasa sola a la lista el ${(()=>{const f=finPeriodo(k);return fCorta(new Date(f.getFullYear(),f.getMonth(),f.getDate()+1))})()}.</div><div class="card lst sigl">${SIG.map(i=>fila(i,true)).join('')}</div>`;
   $('#app').innerHTML=h+'</div>';
   if(from!==k){const ind=$('#ind');requestAnimationFrame(()=>requestAnimationFrame(()=>{ind.style.transform=`translateX(${k==='2'?'100%':'0'})`}))}
   lastSel=k;
@@ -524,7 +537,8 @@ document.addEventListener('change',e=>{
   if(e.target.id==='emeta'){const on=e.target.checked;$('#mw').style.display=on?'block':'none';$('#emw').style.display=on?'none':'flex';ponQ();
     if(on&&!$('#mtot').value&&$('#em').value)$('#mtot').value=$('#em').value;if(!on&&!$('#em').value&&$('#mtot').value)$('#em').value=$('#mtot').value;mHint()}
   if(e.target.name==='mq'||e.target.name==='eq'||e.target.id==='mym')mHint();
-  if(e.target.name==='eq')pHint();
+  if(e.target.name==='eq'){ponPF();pHint()}
+  if(e.target.name==='pf'){mHint();pHint()}
   if(e.target.id==='edom'){$('#edl').textContent=e.target.checked?'Día de cobro':'Día límite';$('#edomh').style.display=e.target.checked?'block':'none'}
   if(e.target.id==='rf'&&e.target.files[0]){const r=new FileReader();r.onload=()=>{$('#rj').value=r.result};r.readAsText(e.target.files[0])}
 });
@@ -566,6 +580,7 @@ function shEdit(id){const i=id&&lista().find(x=>x.id===id),k=state.sel;
   <div class="gf">Con otro banco, se suma a su “Depositar a…” para pasarle el dinero primero.</div>
   <div id="qhome"></div><div id="qw"><div class="gh" id="qh">Quincena</div>
   <div class="opts">${[['1','1a'],['2','2a'],['ambas','Ambas']].map(([v,t])=>`<label><input type="radio" name="eq" value="${v}" ${qv===v?'checked':''}><span>${t}</span></label>`).join('')}</div></div>
+  <div id="pfw" style="display:${!i||i.sig||(gemelo(i,k)&&gemelo(i,k).sig)||(i.meta&&!+i.ahorrado&&!i.ult)?'block':'none'}"><div class="gh">Primer pago</div><div class="opts" id="pfo"></div><div class="gf">Si eliges la siguiente, se ve en gris abajo y no cuenta hasta entonces.</div></div>
   <div id="durw" style="display:${tipo==='meta'?'none':'block'}"><div class="gh">Duración</div>
   <div class="opts">${[['perm','Siempre'],['una','Una vez'],['pagos','# Pagos'],['hasta','Hasta…']].map(([v,t])=>`<label><input type="radio" name="ed" value="${v}" ${((i&&i.dur)||'perm')===v?'checked':''}><span>${t}</span></label>`).join('')}</div>
   <div id="pw" style="display:${i&&i.dur==='pagos'?'block':'none'};margin-top:10px"><div class="grp"><label class="fr"><span>Total de pagos</span><input id="epn" class="r" type="number" inputmode="numeric" value="${i&&i.n?i.n:''}" placeholder="48"></label><label class="fr"><span>Llevas pagados</span><input id="epk" class="r" type="number" inputmode="numeric" value="${i&&i.k!=null&&i.dur==='pagos'?i.k:''}" placeholder="0"></label></div><div class="gf" id="eph"></div></div>
@@ -575,8 +590,12 @@ function shEdit(id){const i=id&&lista().find(x=>x.id===id),k=state.sel;
   <div class="grp"><label class="fr"><textarea id="eo" placeholder="No. de cuenta, referencia, recordatorios…">${esc(i?i.nota:'')}</textarea></label></div>
   <div class="gh">Ícono</div>
   <div class="grp pad"><div class="emo">${['',...EMOS].map(e=>`<label><input type="radio" name="ei" value="${e}" ${(i&&i.ic?i.ic:'')===e?'checked':''}><span>${e||'<small style="font-size:10px;color:var(--label2)">Auto</small>'}</span></label>`).join('')}</div></div>
-  ${i?`<button class="btn del" data-a="borrar" data-id="${id}" style="margin-top:28px">Eliminar pago</button>`:''}`);ponQ();mHint()}
+  ${i?`<button class="btn del" data-a="borrar" data-id="${id}" style="margin-top:28px">Eliminar pago</button>`:''}`);ponQ();ponPF(i&&(i.sig||(gemelo(i,k)&&gemelo(i,k).sig)));mHint()}
 // En una meta, "¿en qué quincenas ahorrar?" va dentro de la sección de la meta; si no, en su lugar de siempre
+// pinta las dos fechas de "Primer pago" según la quincena elegida (conserva la elección: esta/siguiente)
+function ponPF(sig){const o=$('#pfo');if(!o)return;const q=document.querySelector('[name=eq]:checked')?.value||state.sel;
+  const cur=document.querySelector('[name=pf]:checked');const v=cur?cur.value:(sig?'sig':'esta');const [a,b]=primerOps(q);
+  o.innerHTML=[['esta',a],['sig',b]].map(([x,d])=>`<label><input type="radio" name="pf" value="${x}" ${v===x?'checked':''}><span>${fCorta(d)}</span></label>`).join('')}
 function ponQ(){const on=$('#emeta').checked,q=$('#qw');$(on?'#qslot':'#qhome').after(q);$('#qh').textContent=on?'Ahorrar en':'Quincena';$('#edw').style.display=on?'none':'flex';$('#edomw').style.display=on?'none':'flex';$('#durw').style.display=on?'none':'block'}
 function shTdc(id){const i=lista().find(x=>x.id===id);if(!i)return;const G=i.gastos||[];
   sheet(`${shh(esc(i.nombre))}
@@ -613,12 +632,12 @@ const gEtq=x=>x.t==='msi'?`<span class="gt msi">${x.k}/${x.n}</span>`:x.t==='fij
 function pHint(){const e=$('#eph');if(!e)return;const n=+$('#epn').value||0,k=+$('#epk').value||0;
   if(!n){e.textContent='';return}
   if(k>=n){e.textContent='Ya están todos los pagos.';return}
-  e.textContent=`Faltan ${n-k} pagos · termina en ${finPagos({n,k,dia:parseInt($('#ed2').value)||0},document.querySelector('[name=eq]:checked')?.value==='ambas')}.`}
+  e.textContent=`Faltan ${n-k} pagos · termina en ${(()=>{const q=document.querySelector('[name=eq]:checked')?.value,pf=document.querySelector('[name=pf]:checked')?.value;return finPagos({n,k,dia:parseInt($('#ed2').value)||0},q==='ambas',pf==='sig'?[q==='ambas'?(fechaLista('1')<fechaLista('2')?'1':'2'):q]:[])})()}.`}
 document.addEventListener('input',e=>{if(e.target.id==='epn'||e.target.id==='epk'||e.target.id==='ed2')pHint()});
 function mHint(){const e=$('#mh');if(!e)return;const tot=parseFloat($('#mtot').value)||0,ym=$('#mym').value,q=document.querySelector('[name=mq]:checked')?.value||'2',ah=parseFloat($('#mah').value)||0;
   const eq=document.querySelector('[name=eq]:checked')?.value||state.sel;
   if(!tot||!ym){e.textContent='Pon cuánto quieres juntar y para qué mes. La app divide lo que falta entre las quincenas que quedan (las que elijas en «Ahorrar en»). Al juntar el total, la meta se quita sola.';return}
-  const mt={tot,ym,q},ks=eq==='ambas'?['1','2']:[eq],n=ks.reduce((a,k)=>a+aportes(k,mt,null),0),falta=Math.max(0,tot-ah);
+  const mt={tot,ym,q},ks=eq==='ambas'?['1','2']:[eq],pf=document.querySelector('[name=pf]:checked')?.value,qs=pf==='sig'?(eq==='ambas'?(fechaLista('1')<fechaLista('2')?'1':'2'):eq):null,n=ks.reduce((a,k)=>a+aportes(k,mt,k===qs?iso(fechaLista(k)):null),0),falta=Math.max(0,tot-ah);
   if(!n){e.textContent='Esa fecha ya pasó o no hay quincenas antes de ella.';return}
   e.textContent=`Guardas ${fmt(Math.ceil(falta/n))} ${eq==='ambas'?'cada quincena':'cada '+(eq==='1'?'1a':'2a')+' quincena'} · ${n} aportaci${n===1?'ón':'ones'} hasta ${fCorta(metaFecha(mt))} ${ym.slice(0,4)}.`}
 document.addEventListener('input',e=>{if(['mtot','mah'].includes(e.target.id))mHint()});
@@ -727,6 +746,9 @@ document.addEventListener('click',e=>{
       if(id&&q!=='ambas'&&q!==k){state.listas[k]=L.filter(x=>x.id!==i.id);if(!tw)state.listas[q].push({...i,g:undefined,hecho:false});else tw.g=undefined}
       else if(q==='ambas'&&!tw){i.g=i.g||uid();state.listas[otraK(k)].push({...i,id:uid(),hecho:false})}
       else if(id&&q===k&&tw){state.listas[otraK(k)]=state.listas[otraK(k)].filter(x=>x!==tw);i.g=undefined}
+      {const pf=$('#pfw').style.display!=='none'?document.querySelector('[name=pf]:checked')?.value:null;
+       if(pf){const tw2=gemelo(i,listaDe(i)),both=[i,tw2].filter(Boolean);both.forEach(x=>delete x.sig);
+         if(pf==='sig'){if(q==='ambas'){const qa=fechaLista('1')<fechaLista('2')?'1':'2';both.filter(x=>listaDe(x)===qa).forEach(x=>{x.sig=true;x.hecho=false})}else{i.sig=true;i.hecho=false}}}}
       close();save();toast(q!==k&&q!=='ambas'?'Guardado en '+NOM[q]:'Guardado');break}
     case'mover':{const ix=L.findIndex(x=>x.id===id),j=ix+(+el.dataset.d);if(j<0||j>=L.length)break;[L[ix],L[j]]=[L[j],L[ix]];save();toast(+el.dataset.d<0?'↑ Subido':'↓ Bajado');break}
     case'borrar':{const i=L.find(x=>x.id===id);if(gemelo(i,k)){eliminar(id);break}
